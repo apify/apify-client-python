@@ -2,10 +2,11 @@ from __future__ import annotations
 
 import json
 import os
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 from unittest.mock import Mock
 
 import pytest
+from filelock import FileLock
 
 from .._utils import (
     TOKEN_ENV_VAR,
@@ -115,16 +116,8 @@ def test_kvs_of_another_user(api_token_2: str) -> Generator[KvsFixture]:
     kvs_client.delete()
 
 
-@pytest.fixture(scope='session')
-def build_id_of_own_actor(api_token: str) -> Generator[str]:
-    """ID of a finished build of an Actor owned by the primary test user.
-
-    The API serves a build log only to a user who can write to or build the Actor, so the builds of a public Actor
-    such as `apify/hello-world` have no log the test user can read.
-    """
-    api_url = get_api_url()
-    client = ApifyClient(api_token, api_url=api_url)
-
+def _create_actor_with_finished_build(client: ApifyClient) -> tuple[str, str]:
+    """Create an Actor owned by the user of `client`, build it, and return the Actor ID and the finished build ID."""
     actor = client.actors().create(
         name=get_random_resource_name('actor'),
         versions=[
@@ -149,10 +142,58 @@ def build_id_of_own_actor(api_token: str) -> Generator[str]:
         finished_build = client.build(build.id).wait_for_finish()
         assert finished_build is not None
         assert finished_build.status in ('SUCCEEDED', 'FAILED')
-
-        yield build.id
-    finally:
+    except BaseException:
         actor_client.delete()
+        raise
+
+    return actor.id, build.id
+
+
+@pytest.fixture(scope='session')
+def build_id_of_own_actor(
+    api_token: str,
+    tmp_path_factory: pytest.TempPathFactory,
+    worker_id: str,
+) -> Generator[str]:
+    """ID of a finished build of an Actor owned by the primary test user, built once per test run.
+
+    The API serves a build log only to a user who can write to or build the Actor, so the builds of a public Actor
+    such as `apify/hello-world` have no log the test user can read.
+
+    A session-scoped fixture runs once in every xdist worker that needs it. The workers share one Actor through a
+    state file guarded by a file lock: the first worker builds the Actor, the others reuse the build, and the last
+    worker to finish deletes the Actor.
+    """
+    api_url = get_api_url()
+    client = ApifyClient(api_token, api_url=api_url)
+
+    shared_dir = tmp_path_factory.getbasetemp()
+    if worker_id != 'master':
+        # The base temporary directory of an xdist worker is a subdirectory of the one of the whole test run.
+        shared_dir = shared_dir.parent
+    state_path = shared_dir / 'build_of_own_actor.json'
+    state_lock = FileLock(f'{state_path}.lock')
+
+    with state_lock:
+        state: dict[str, Any]
+        if state_path.is_file():
+            state = json.loads(state_path.read_text())
+        else:
+            actor_id, build_id = _create_actor_with_finished_build(client)
+            state = {'actor_id': actor_id, 'build_id': build_id, 'worker_count': 0}
+        state['worker_count'] += 1
+        state_path.write_text(json.dumps(state))
+
+    yield state['build_id']
+
+    with state_lock:
+        state = json.loads(state_path.read_text())
+        state['worker_count'] -= 1
+        if state['worker_count'] == 0:
+            state_path.unlink()
+            client.actor(state['actor_id']).delete()
+        else:
+            state_path.write_text(json.dumps(state))
 
 
 @pytest.fixture(

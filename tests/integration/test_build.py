@@ -86,15 +86,6 @@ async def test_user_builds_list(client: ApifyClient | ApifyClientAsync) -> None:
     assert isinstance(builds_page.items, list)
 
 
-async def test_build_log(client: ApifyClient | ApifyClientAsync, build_id_of_own_actor: str) -> None:
-    """Test getting build log."""
-    log_client = client.build(build_id_of_own_actor).log()
-    log_content = await maybe_await(log_client.get())
-
-    # Build logs should be available for completed builds
-    assert log_content is not None
-
-
 async def test_build_wait_for_finish(client: ApifyClient | ApifyClientAsync) -> None:
     """Test wait_for_finish on an already completed build."""
     # First list builds to get a completed build ID

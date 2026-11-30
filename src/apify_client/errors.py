@@ -5,13 +5,14 @@ from typing import TYPE_CHECKING, Any, cast
 from urllib.parse import urlsplit
 
 from pydantic import ValidationError
+from pydantic_core import PydanticCustomError
 
 from apify_client._docs import docs_group
 
 if TYPE_CHECKING:
-    from typing import Self
+    from typing import LiteralString, Self
 
-    from pydantic_core import InitErrorDetails
+    from pydantic_core import ErrorDetails, InitErrorDetails
 
     from apify_client.http_clients import HttpResponse
 
@@ -169,20 +170,20 @@ class InvalidResponseBodyError(ApifyClientError, ValueError):
 class ResponseValidationError(ApifyClientError, ValidationError):
     """Error raised when an API response does not match the model the client parses it into.
 
-    This usually means the API returns data that this version of the client does not expect. Upgrading the client
-    may help; if it does not, report the mismatch at https://github.com/apify/apify-client-python/issues.
+    This usually means the API returns data that this version of the client does not expect. Upgrading the client may
+    help; if it does not, report the mismatch at https://github.com/apify/apify-client-python/issues.
 
-    It subclasses `pydantic.ValidationError`, so `errors()` lists the fields that failed validation, and an
-    `except pydantic.ValidationError` or `except ValueError` handler catches it too. The original pydantic error is
-    available as `__cause__`.
+    It subclasses `pydantic.ValidationError`, so `errors()` lists the fields that failed validation, and an `except
+    pydantic.ValidationError` or `except ValueError` handler catches it too. The original pydantic error is available
+    as `__cause__`.
 
     Attributes:
         http_method: The HTTP method of the request whose response failed validation (if available).
         path: The request path, without query parameters or credentials (if available).
     """
 
-    # Class-level defaults keep `str()` working on instances built by pydantic itself (`copy`, `pickle`,
-    # `from_exception_data`), which skip `from_validation_error`.
+    # Class-level defaults keep `str()` working on an instance built directly with `from_exception_data`, which skips
+    # `from_validation_error`.
     http_method: str | None = None
     path: str | None = None
 
@@ -198,12 +199,16 @@ class ResponseValidationError(ApifyClientError, ValidationError):
         Returns:
             The new error, carrying the same validation errors as `error`.
         """
-        # `ErrorDetails` has every key `InitErrorDetails` needs; its extra `msg` and `url` keys are ignored.
-        line_errors = cast('list[InitErrorDetails]', error.errors())
+        line_errors = [_to_init_error_details(details) for details in error.errors()]
         response_error = cls.from_exception_data(error.title, line_errors)
         response_error.http_method = method
         response_error.path = urlsplit(url).path if url is not None else None
         return response_error
+
+    def __reduce__(self) -> tuple[Any, ...]:
+        """Keep the instance attributes, such as `http_method` and `path`, when the error is pickled or copied."""
+        reconstructor, args = cast('tuple[Any, Any]', super().__reduce__())
+        return reconstructor, args, self.__dict__
 
     def __str__(self) -> str:
         """Return the pydantic error message, prefixed with the request and followed by a hint to report it."""
@@ -214,6 +219,23 @@ class ResponseValidationError(ApifyClientError, ValidationError):
             f'{message}\nThe API response does not match the client model. Upgrade apify-client, or report the '
             'mismatch at https://github.com/apify/apify-client-python/issues.'
         )
+
+
+def _to_init_error_details(details: ErrorDetails) -> InitErrorDetails:
+    """Convert an entry of `ValidationError.errors()` to one that `ValidationError.from_exception_data` accepts.
+
+    `from_exception_data` rejects some entries that pydantic itself produces: an unknown custom error type, or a
+    `value_error` without the original exception in its context, as `EmailStr` raises. Such an entry is rebuilt as a
+    custom error with the same type, message, location, and input.
+    """
+    # `ErrorDetails` has every key `InitErrorDetails` needs; its extra `msg` and `url` keys are ignored.
+    line_error = cast('InitErrorDetails', details)
+    try:
+        ValidationError.from_exception_data('', [line_error])
+    except (KeyError, TypeError):
+        error_type = PydanticCustomError(cast('LiteralString', details['type']), cast('LiteralString', details['msg']))
+        return {'type': error_type, 'loc': details['loc'], 'input': details['input']}
+    return line_error
 
 
 _STATUS_TO_CLASS: dict[int, type[ApifyApiError]] = {

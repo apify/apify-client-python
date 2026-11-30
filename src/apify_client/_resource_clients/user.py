@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from contextlib import suppress
 from typing import TYPE_CHECKING, Any
 
 from pydantic import ValidationError
@@ -20,6 +21,17 @@ from apify_client._utils.http import response_to_dict, validate_response
 
 if TYPE_CHECKING:
     from apify_client.types import Timeout
+
+
+def _parse_user_info(result: dict) -> UserPublicInfo | UserPrivateInfo:
+    """Parse a user response as the private info, or as the public info when the private model does not match."""
+    try:
+        return UserPrivateInfoResponse.model_validate(result).data
+    except ValidationError:
+        with suppress(ValidationError):
+            return UserPublicInfoResponse.model_validate(result).data
+    # The private model has every public field, with the extra ones optional, so its errors list every mismatch.
+    return validate_response(UserPrivateInfoResponse, result).data
 
 
 @docs_group('Resource clients')
@@ -59,10 +71,7 @@ class UserClient(ResourceClient):
         result = self._get(timeout=timeout)
         if result is None:
             return None
-        try:
-            return UserPrivateInfoResponse.model_validate(result).data
-        except ValidationError:
-            return validate_response(UserPublicInfoResponse, result).data
+        return _parse_user_info(result)
 
     def monthly_usage(self, *, timeout: Timeout = 'short') -> MonthlyUsage:
         """Return monthly usage of the user account.
@@ -182,10 +191,7 @@ class UserClientAsync(ResourceClientAsync):
         result = await self._get(timeout=timeout)
         if result is None:
             return None
-        try:
-            return UserPrivateInfoResponse.model_validate(result).data
-        except ValidationError:
-            return validate_response(UserPublicInfoResponse, result).data
+        return _parse_user_info(result)
 
     async def monthly_usage(self, *, timeout: Timeout = 'short') -> MonthlyUsage:
         """Return monthly usage of the user account.

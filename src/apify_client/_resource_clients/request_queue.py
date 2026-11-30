@@ -1059,8 +1059,10 @@ class RequestQueueClientAsync(ResourceClientAsync):
                 for worker in workers:
                     worker.cancel()
         except ExceptionGroup as eg:
-            # Re-raise the first worker exception directly to maintain backward-compatible error types.
-            raise eg.exceptions[0] from None
+            # Re-raise the first worker exception directly to maintain backward-compatible error types. Its own cause
+            # stays, and the exception group is left out of the traceback.
+            first_error = eg.exceptions[0]
+            raise first_error from first_error.__cause__
 
         # Combine the results from all workers and return them.
         processed_requests = list[AddedRequest]()

@@ -4,18 +4,21 @@ import json
 from typing import TYPE_CHECKING, Any
 from unittest.mock import Mock
 
+import pydantic
 import pytest
 from werkzeug import Response
 
 from apify_client import ApifyClient, ApifyClientAsync
 from apify_client.errors import (
     ApifyApiError,
+    ApifyClientError,
     ConflictError,
     ForbiddenError,
     InvalidRequestError,
     InvalidResponseBodyError,
     NotFoundError,
     RateLimitError,
+    ResponseValidationError,
     ServerError,
     UnauthorizedError,
 )
@@ -395,6 +398,44 @@ async def test_get_raises_invalid_response_body_error_on_malformed_json_async(
     httpserver.expect_request('/v2/datasets/ds-1').respond_with_data(b'{"data": ', content_type='application/json')
     with pytest.raises(InvalidResponseBodyError):
         await async_client.dataset('ds-1').get()
+
+
+def test_get_raises_response_validation_error_on_mismatched_body(
+    httpserver: HTTPServer, sync_client: ApifyClient
+) -> None:
+    """A response body that does not match the model raises `ResponseValidationError` naming the request."""
+    httpserver.expect_request('/v2/datasets/ds-1').respond_with_json({'data': {'id': 'ds-1'}})
+    with pytest.raises(ResponseValidationError) as exc_info:
+        sync_client.dataset('ds-1').get()
+
+    error = exc_info.value
+    assert isinstance(error, ApifyClientError)
+    assert isinstance(error, pydantic.ValidationError)
+    assert isinstance(error.__cause__, pydantic.ValidationError)
+    assert error.errors() == error.__cause__.errors()
+    assert error.http_method == 'GET'
+    assert error.path == '/v2/datasets/ds-1'
+    assert str(error).startswith('GET /v2/datasets/ds-1: ')
+
+
+async def test_get_raises_response_validation_error_on_mismatched_body_async(
+    httpserver: HTTPServer, async_client: ApifyClientAsync
+) -> None:
+    """A response body that does not match the model raises `ResponseValidationError` naming the request."""
+    httpserver.expect_request('/v2/datasets/ds-1').respond_with_json({'data': {'id': 'ds-1'}})
+    with pytest.raises(ResponseValidationError) as exc_info:
+        await async_client.dataset('ds-1').get()
+
+    assert exc_info.value.http_method == 'GET'
+    assert exc_info.value.path == '/v2/datasets/ds-1'
+
+
+def test_request_input_validation_raises_plain_validation_error(sync_client: ApifyClient) -> None:
+    """Invalid request input raises a plain `pydantic.ValidationError` before any request is sent."""
+    with pytest.raises(pydantic.ValidationError) as exc_info:
+        sync_client.request_queue('rq-1').add_request({'url': 'https://example.com'})  # ty: ignore[invalid-argument-type]
+
+    assert not isinstance(exc_info.value, ResponseValidationError)
 
 
 def test_direct_get_returns_none_on_404(httpserver: HTTPServer, sync_client: ApifyClient) -> None:

@@ -44,3 +44,9 @@ All subclasses inherit from <ApiLink to="class/ApifyApiError">`ApifyApiError`</A
 </Tabs>
 
 For a complete list of error classes, see the <ApiLink to="class/ApifyApiError">`ApifyApiError`</ApiLink> reference.
+
+## Response validation errors
+
+The client parses each API response into a Pydantic model. If a response doesn't match the model, the client raises a <ApiLink to="class/ResponseValidationError">`ResponseValidationError`</ApiLink>. Its message starts with the HTTP method and path of the request whose response failed validation, and its `errors()` method lists the fields that don't match. The error inherits from <ApiLink to="class/ApifyClientError">`ApifyClientError`</ApiLink> and from `pydantic.ValidationError`, so both `except ApifyClientError` and `except pydantic.ValidationError` catch it.
+
+This error usually means that the API returns data your version of the client doesn't expect. Upgrade the client first. If the error stays, report it in the [issue tracker](https://github.com/apify/apify-client-python/issues).

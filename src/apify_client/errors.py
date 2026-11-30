@@ -1,13 +1,17 @@
 from __future__ import annotations
 
 from http import HTTPStatus
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 from urllib.parse import urlsplit
+
+from pydantic import ValidationError
 
 from apify_client._docs import docs_group
 
 if TYPE_CHECKING:
     from typing import Self
+
+    from pydantic_core import InitErrorDetails
 
     from apify_client.http_clients import HttpResponse
 
@@ -161,6 +165,57 @@ class InvalidResponseBodyError(ApifyClientError, ValueError):
         self.response = response
 
 
+@docs_group('Errors')
+class ResponseValidationError(ApifyClientError, ValidationError):
+    """Error raised when an API response does not match the model the client parses it into.
+
+    This usually means the API returns data that this version of the client does not expect. Upgrading the client
+    may help; if it does not, report the mismatch at https://github.com/apify/apify-client-python/issues.
+
+    It subclasses `pydantic.ValidationError`, so `errors()` lists the fields that failed validation, and an
+    `except pydantic.ValidationError` or `except ValueError` handler catches it too. The original pydantic error is
+    available as `__cause__`.
+
+    Attributes:
+        http_method: The HTTP method of the request whose response failed validation (if available).
+        path: The request path, without query parameters or credentials (if available).
+    """
+
+    # Class-level defaults keep `str()` working on instances built by pydantic itself (`copy`, `pickle`,
+    # `from_exception_data`), which skip `from_validation_error`.
+    http_method: str | None = None
+    path: str | None = None
+
+    @classmethod
+    def from_validation_error(cls, error: ValidationError, *, method: str | None, url: str | None) -> Self:
+        """Create the error from the pydantic error raised while validating a response.
+
+        Args:
+            error: The pydantic error raised while validating the response.
+            method: The HTTP method of the request, if known.
+            url: The request URL, if known.
+
+        Returns:
+            The new error, carrying the same validation errors as `error`.
+        """
+        # `ErrorDetails` has every key `InitErrorDetails` needs; its extra `msg` and `url` keys are ignored.
+        line_errors = cast('list[InitErrorDetails]', error.errors())
+        response_error = cls.from_exception_data(error.title, line_errors)
+        response_error.http_method = method
+        response_error.path = urlsplit(url).path if url is not None else None
+        return response_error
+
+    def __str__(self) -> str:
+        """Return the pydantic error message, prefixed with the request and followed by a hint to report it."""
+        message = super().__str__()
+        if self.http_method is not None and self.path is not None:
+            message = f'{self.http_method} {self.path}: {message}'
+        return (
+            f'{message}\nThe API response does not match the client model. Upgrade apify-client, or report the '
+            'mismatch at https://github.com/apify/apify-client-python/issues.'
+        )
+
+
 _STATUS_TO_CLASS: dict[int, type[ApifyApiError]] = {
     400: InvalidRequestError,
     401: UnauthorizedError,
@@ -180,6 +235,7 @@ __all__ = [
     'InvalidResponseBodyError',
     'NotFoundError',
     'RateLimitError',
+    'ResponseValidationError',
     'ServerError',
     'UnauthorizedError',
 ]

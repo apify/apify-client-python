@@ -201,6 +201,9 @@ jobs:
     name: Notify Slack on failure
     needs: regenerate-models
     if: failure() && github.event_name == 'schedule'
+    environment:
+      name: pypi
+      deployment: false
     runs-on: ubuntu-latest
     permissions:
       contents: read

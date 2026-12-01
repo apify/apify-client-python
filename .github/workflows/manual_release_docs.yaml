@@ -34,6 +34,9 @@ env:
 jobs:
   build_docs:
     name: Build docs
+    environment:
+      name: docs
+      deployment: false
     permissions:
       contents: read
       checks: read

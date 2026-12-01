@@ -34,6 +34,9 @@ env:
 jobs:
   build_docs:
     name: Build docs
+    environment:
+      name: docs
+      deployment: false
     permissions:
       contents: read
       checks: read
@@ -116,7 +119,6 @@ jobs:
       - name: Build docs
         run: uv run poe build-docs
         env:
-          APIFY_SIGNING_TOKEN: ${{ secrets.APIFY_SIGNING_TOKEN }}
           SEGMENT_TOKEN: ${{ secrets.SEGMENT_TOKEN }}
 
       - name: Upload GitHub Pages artifact

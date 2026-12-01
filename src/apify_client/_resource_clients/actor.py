@@ -298,10 +298,9 @@ class ActorClient(ResourceClient):
         https://docs.apify.com/api/v2#/reference/actors/run-collection/run-actor
 
         Args:
-            run_input: The input to pass to the Actor run. Accepts the same values as
-                `KeyValueStoreClient.set_record`, including an `io.IOBase` stream such as an open file, an iterable
-                of byte chunks, or a streamed `HttpResponse`, which are uploaded in chunks without being held in
-                memory. Streaming is experimental, and its behavior may change in future versions.
+            run_input: The input to pass to the Actor run. See `ActorInput` for the accepted values. A stream, such as
+                an open file, an iterable of byte chunks, or a streamed `HttpResponse`, is uploaded in chunks without
+                being held in memory. Streaming is experimental, and its behavior may change in future versions.
             content_type: The content type of the input.
             build: Specifies the Actor build to run. It can be either a build tag or build number. By default,
                 the run uses the build specified in the default run configuration for the Actor (typically latest).
@@ -395,10 +394,9 @@ class ActorClient(ResourceClient):
         https://docs.apify.com/api/v2#/reference/actors/run-collection/run-actor
 
         Args:
-            run_input: The input to pass to the Actor run. Accepts the same values as
-                `KeyValueStoreClient.set_record`, including an `io.IOBase` stream such as an open file, an iterable
-                of byte chunks, or a streamed `HttpResponse`, which are uploaded in chunks without being held in
-                memory. Streaming is experimental, and its behavior may change in future versions.
+            run_input: The input to pass to the Actor run. See `ActorInput` for the accepted values. A stream, such as
+                an open file, an iterable of byte chunks, or a streamed `HttpResponse`, is uploaded in chunks without
+                being held in memory. Streaming is experimental, and its behavior may change in future versions.
             content_type: The content type of the input.
             build: Specifies the Actor build to run. It can be either a build tag or build number. By default,
                 the run uses the build specified in the default run configuration for the Actor (typically latest).
@@ -626,10 +624,9 @@ class ActorClient(ResourceClient):
         """Validate an input for the Actor that defines an input schema.
 
         Args:
-            run_input: The input to validate. Accepts the same values as `KeyValueStoreClient.set_record`,
-                including an `io.IOBase` stream such as an open file, an iterable of byte chunks, or a streamed
-                `HttpResponse`, which are uploaded in chunks without being held in memory. Streaming is experimental,
-                and its behavior may change in future versions.
+            run_input: The input to validate. See `ActorInput` for the accepted values. A stream, such as an open file,
+                an iterable of byte chunks, or a streamed `HttpResponse`, is uploaded in chunks without being held in
+                memory. Streaming is experimental, and its behavior may change in future versions.
             build: The Actor build to validate the input against. It can be either a build tag or build number. By
                 default, the build specified in the default run configuration for the Actor (typically latest) is used.
             content_type: The content type of the input.
@@ -932,10 +929,9 @@ class ActorClientAsync(ResourceClientAsync):
         https://docs.apify.com/api/v2#/reference/actors/run-collection/run-actor
 
         Args:
-            run_input: The input to pass to the Actor run. Accepts the same values as
-                `KeyValueStoreClientAsync.set_record`, including an `io.IOBase` stream such as an open file, an iterable
-                of byte chunks, or a streamed `HttpResponse`, which are uploaded in chunks without being held in
-                memory. Streaming is experimental, and its behavior may change in future versions.
+            run_input: The input to pass to the Actor run. See `ActorInput` for the accepted values. A stream, such as
+                an open file, an iterable of byte chunks, or a streamed `HttpResponse`, is uploaded in chunks without
+                being held in memory. Streaming is experimental, and its behavior may change in future versions.
             content_type: The content type of the input.
             build: Specifies the Actor build to run. It can be either a build tag or build number. By default,
                 the run uses the build specified in the default run configuration for the Actor (typically latest).
@@ -1029,10 +1025,9 @@ class ActorClientAsync(ResourceClientAsync):
         https://docs.apify.com/api/v2#/reference/actors/run-collection/run-actor
 
         Args:
-            run_input: The input to pass to the Actor run. Accepts the same values as
-                `KeyValueStoreClientAsync.set_record`, including an `io.IOBase` stream such as an open file, an iterable
-                of byte chunks, or a streamed `HttpResponse`, which are uploaded in chunks without being held in
-                memory. Streaming is experimental, and its behavior may change in future versions.
+            run_input: The input to pass to the Actor run. See `ActorInput` for the accepted values. A stream, such as
+                an open file, an iterable of byte chunks, or a streamed `HttpResponse`, is uploaded in chunks without
+                being held in memory. Streaming is experimental, and its behavior may change in future versions.
             content_type: The content type of the input.
             build: Specifies the Actor build to run. It can be either a build tag or build number. By default,
                 the run uses the build specified in the default run configuration for the Actor (typically latest).
@@ -1261,10 +1256,9 @@ class ActorClientAsync(ResourceClientAsync):
         """Validate an input for the Actor that defines an input schema.
 
         Args:
-            run_input: The input to validate. Accepts the same values as `KeyValueStoreClientAsync.set_record`,
-                including an `io.IOBase` stream such as an open file, an iterable of byte chunks, or a streamed
-                `HttpResponse`, which are uploaded in chunks without being held in memory. Streaming is experimental,
-                and its behavior may change in future versions.
+            run_input: The input to validate. See `ActorInput` for the accepted values. A stream, such as an open file,
+                an iterable of byte chunks, or a streamed `HttpResponse`, is uploaded in chunks without being held in
+                memory. Streaming is experimental, and its behavior may change in future versions.
             build: The Actor build to validate the input against. It can be either a build tag or build number. By
                 default, the build specified in the default run configuration for the Actor (typically latest) is used.
             content_type: The content type of the input.

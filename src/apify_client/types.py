@@ -105,9 +105,9 @@ Streaming is experimental, and its behavior and interface may change in future v
 ActorInput = Mapping[str, Any] | Sequence[Mapping[str, Any]] | bytes | bytearray | str | StreamedBodySource
 """Type for the `run_input` parameter on Actor `start`, `call`, and `validate_input`, and on run `metamorph`.
 
-A mapping or a sequence of mappings is serialized to JSON. Bytes and a string are sent as they are, typically with a
-`content_type`, and a `StreamedBodySource` is streamed to the API in chunks. An Actor with an input schema accepts
-only a JSON object.
+A `dict`, or a list or tuple of `dict`s, is serialized to JSON when `content_type` is unset or JSON. Bytes and a string
+are sent as they are, typically with a `content_type`, and a `StreamedBodySource` is streamed to the API in chunks. An
+Actor with an input schema accepts only a JSON object.
 """
 
 JsonSerializable = Mapping[str, 'JsonSerializable'] | Sequence['JsonSerializable'] | str | int | float | bool | None

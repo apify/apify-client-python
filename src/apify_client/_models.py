@@ -4229,10 +4229,6 @@ class StoreActor(BaseModel):
     Actor usage statistics and Apify Store metrics returned by the Store endpoint.
     """
     current_pricing_info: CurrentPricingInfo | None = None
-    is_white_listed_for_agentic_payments: bool | None = None
-    """
-    Whether the Actor is whitelisted for agentic payment processing.
-    """
     is_verified: Annotated[bool | None, Field(examples=[False])] = None
     """
     Whether the Actor's developer has a verified identity.

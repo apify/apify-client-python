@@ -11,10 +11,13 @@ All notable changes to this project will be documented in this file.
 - Expose request statistics via `ApifyClient.stats` ([#1228](https://github.com/apify/apify-client-python/pull/1228)) ([27a3f61](https://github.com/apify/apify-client-python/commit/27a3f61b3c614c4f78aaa28b7a94a63bbb6b193b)) by [@cobanfurkanx](https://github.com/cobanfurkanx), closes [#1175](https://github.com/apify/apify-client-python/issues/1175)
 - Add `wait_for_finish` to run and build `get()` ([#1226](https://github.com/apify/apify-client-python/pull/1226)) ([e8c6ba6](https://github.com/apify/apify-client-python/commit/e8c6ba609da78810ccac1614ae878eaf10594e4b)) by [@dheerajitbhu](https://github.com/dheerajitbhu), closes [#1176](https://github.com/apify/apify-client-python/issues/1176)
 - Add zstd request body compression ([#1218](https://github.com/apify/apify-client-python/pull/1218)) ([95a05a2](https://github.com/apify/apify-client-python/commit/95a05a2ffbf5375795929ff525acc1b324f36020)) by [@apify-factory](https://github.com/apify-factory)
+- Support run log redirection in `TaskClient.call` ([#1252](https://github.com/apify/apify-client-python/pull/1252)) ([739f097](https://github.com/apify/apify-client-python/commit/739f0970d5eb0b047c32091c7468cfee45d6d749)) by [@Pijukatel](https://github.com/Pijukatel)
+- Add `since` to streamed logs and reopen closed streams ([#1253](https://github.com/apify/apify-client-python/pull/1253)) ([9308782](https://github.com/apify/apify-client-python/commit/9308782c4cde8d1814d2d821186fbd2a233a3fbd)) by [@Pijukatel](https://github.com/Pijukatel)
+- Retry unprocessed requests in `batch_add_requests` ([#1244](https://github.com/apify/apify-client-python/pull/1244)) ([3990028](https://github.com/apify/apify-client-python/commit/39900285e046960b7f249c84d5df8017d6331487)) by [@cobanfurkanx](https://github.com/cobanfurkanx), closes [#1134](https://github.com/apify/apify-client-python/issues/1134)
 
 ### 🐛 Bug Fixes
 
-- Improve redirected log level guess and drain async logs on stop ([#1229](https://github.com/apify/apify-client-python/pull/1229)) ([d10a7d6](https://github.com/apify/apify-client-python/commit/d10a7d6cc10b043900059d9c7d0450785cdf58a4)) by [@pcbeingused333](https://github.com/pcbeingused333), closes [#1180](https://github.com/apify/apify-client-python/issues/1180)
+- Improve redirected log level guess and drain async logs on stop ([#1229](https://github.com/apify/apify-client-python/pull/1229)) ([d10a7d6](https://github.com/apify/apify-client-python/commit/d10a7d6cc10b043900059d9c7d0450785cdf58a4)) by [@pcbeingused33](https://github.com/pcbeingused33), closes [#1180](https://github.com/apify/apify-client-python/issues/1180)
 
 <!-- git-cliff-unreleased-end -->
 

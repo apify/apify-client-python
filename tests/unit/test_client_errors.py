@@ -1,24 +1,33 @@
 from __future__ import annotations
 
+import copy
 import json
+import pickle
 from typing import TYPE_CHECKING, Any
 from unittest.mock import Mock
 
+import pydantic
 import pytest
+from pydantic_core import PydanticCustomError
 from werkzeug import Response
 
 from apify_client import ApifyClient, ApifyClientAsync
+from apify_client._models import UserPublicInfo
+from apify_client._utils.http import validate_response
 from apify_client.errors import (
     ApifyApiError,
+    ApifyClientError,
     ConflictError,
     ForbiddenError,
     InvalidRequestError,
     InvalidResponseBodyError,
     NotFoundError,
     RateLimitError,
+    ResponseValidationError,
     ServerError,
     UnauthorizedError,
 )
+from apify_client.http_clients import HttpClient
 
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable
@@ -26,7 +35,7 @@ if TYPE_CHECKING:
     from pytest_httpserver import HTTPServer
     from werkzeug import Request
 
-    from apify_client.http_clients import HttpClient, HttpClientAsync
+    from apify_client.http_clients import HttpClientAsync
 
 pytestmark = pytest.mark.usefixtures('http_client_classes')
 
@@ -395,6 +404,153 @@ async def test_get_raises_invalid_response_body_error_on_malformed_json_async(
     httpserver.expect_request('/v2/datasets/ds-1').respond_with_data(b'{"data": ', content_type='application/json')
     with pytest.raises(InvalidResponseBodyError):
         await async_client.dataset('ds-1').get()
+
+
+def test_get_raises_response_validation_error_on_mismatched_body(
+    httpserver: HTTPServer, sync_client: ApifyClient
+) -> None:
+    """A response body that does not match the model raises `ResponseValidationError` naming the request."""
+    httpserver.expect_request('/v2/datasets/ds-1').respond_with_json({'data': {'id': 'ds-1'}})
+    with pytest.raises(ResponseValidationError) as exc_info:
+        sync_client.dataset('ds-1').get()
+
+    error = exc_info.value
+    assert isinstance(error, ApifyClientError)
+    assert isinstance(error, pydantic.ValidationError)
+    assert isinstance(error.__cause__, pydantic.ValidationError)
+    assert error.errors() == error.__cause__.errors()
+    assert error.http_method == 'GET'
+    assert error.path == '/v2/datasets/ds-1'
+    assert str(error).startswith('GET /v2/datasets/ds-1: ')
+
+
+async def test_get_raises_response_validation_error_on_mismatched_body_async(
+    httpserver: HTTPServer, async_client: ApifyClientAsync
+) -> None:
+    """A response body that does not match the model raises `ResponseValidationError` naming the request."""
+    httpserver.expect_request('/v2/datasets/ds-1').respond_with_json({'data': {'id': 'ds-1'}})
+    with pytest.raises(ResponseValidationError) as exc_info:
+        await async_client.dataset('ds-1').get()
+
+    assert exc_info.value.http_method == 'GET'
+    assert exc_info.value.path == '/v2/datasets/ds-1'
+
+
+def test_request_input_validation_raises_plain_validation_error(sync_client: ApifyClient) -> None:
+    """Invalid request input raises a plain `pydantic.ValidationError` before any request is sent."""
+    with pytest.raises(pydantic.ValidationError) as exc_info:
+        sync_client.request_queue('rq-1').add_request({'url': 'https://example.com'})  # ty: ignore[invalid-argument-type]
+
+    assert not isinstance(exc_info.value, ResponseValidationError)
+
+
+class EmailModel(pydantic.BaseModel):
+    email: pydantic.EmailStr
+
+
+class CustomErrorModel(pydantic.BaseModel):
+    value: int
+
+    @pydantic.field_validator('value')
+    @classmethod
+    def reject_all(cls, value: int) -> int:
+        raise PydanticCustomError('custom_error', 'Value {value} is rejected', {'value': value})
+
+
+@pytest.mark.parametrize(
+    ('model', 'data'),
+    [
+        pytest.param(EmailModel, {'email': 'not-an-email'}, id='value error without exception in context'),
+        pytest.param(CustomErrorModel, {'value': 1}, id='custom error type'),
+    ],
+)
+def test_response_validation_error_keeps_errors_pydantic_cannot_rebuild(
+    model: type[pydantic.BaseModel], data: dict
+) -> None:
+    """Field errors that `from_exception_data` rejects keep their type, location, and message."""
+    with pytest.raises(pydantic.ValidationError) as original:
+        model.model_validate(data)
+    with pytest.raises(ResponseValidationError) as exc_info:
+        validate_response(model, data)
+
+    expected = [(error['type'], error['loc'], error['msg']) for error in original.value.errors()]
+    assert [(error['type'], error['loc'], error['msg']) for error in exc_info.value.errors()] == expected
+
+
+@pytest.mark.parametrize(
+    'duplicate',
+    [
+        pytest.param(lambda error: pickle.loads(pickle.dumps(error)), id='pickle'),
+        pytest.param(copy.copy, id='copy'),
+    ],
+)
+def test_response_validation_error_keeps_request_when_duplicated(
+    duplicate: Callable[[ResponseValidationError], ResponseValidationError],
+) -> None:
+    """A pickled or copied `ResponseValidationError` keeps its request and its field errors."""
+    with pytest.raises(pydantic.ValidationError) as original:
+        EmailModel.model_validate({})
+    error = ResponseValidationError.from_validation_error(
+        original.value, method='GET', url='https://api.apify.com/v2/x'
+    )
+
+    duplicated = duplicate(error)
+
+    assert type(duplicated) is ResponseValidationError
+    assert (duplicated.http_method, duplicated.path) == ('GET', '/v2/x')
+    assert duplicated.errors() == error.errors()
+    assert str(duplicated) == str(error)
+
+
+def test_user_get_falls_back_to_public_info(httpserver: HTTPServer, sync_client: ApifyClient) -> None:
+    """A user response that fails only on a private field is returned as the public info."""
+    httpserver.expect_request('/v2/users/me').respond_with_json({'data': {'username': 'u', 'email': 'not-an-email'}})
+
+    user = sync_client.user().get()
+
+    assert isinstance(user, UserPublicInfo)
+    assert user.username == 'u'
+
+
+def test_user_get_reports_private_model_errors(httpserver: HTTPServer, sync_client: ApifyClient) -> None:
+    """A user response that matches neither model reports the mismatches against the private model."""
+    httpserver.expect_request('/v2/users/me').respond_with_json({'data': {'email': 'not-an-email'}})
+
+    with pytest.raises(ResponseValidationError) as exc_info:
+        sync_client.user().get()
+
+    assert exc_info.value.title == 'UserPrivateInfoResponse'
+    assert {error['loc'] for error in exc_info.value.errors()} == {('data', 'username'), ('data', 'email')}
+
+
+async def test_async_batch_add_requests_keeps_validation_error_cause(
+    httpserver: HTTPServer, async_client: ApifyClientAsync
+) -> None:
+    """The error re-raised from an async batch worker keeps the original pydantic error as its cause."""
+    httpserver.expect_request('/v2/request-queues/rq-1/requests/batch', method='POST').respond_with_json({'data': {}})
+
+    with pytest.raises(ResponseValidationError) as exc_info:
+        await async_client.request_queue('rq-1').batch_add_requests([{'url': 'https://a.com', 'unique_key': 'a'}])
+
+    assert isinstance(exc_info.value.__cause__, pydantic.ValidationError)
+    assert not isinstance(exc_info.value.__cause__, ResponseValidationError)
+
+
+def test_response_validation_error_names_no_request_for_custom_call(
+    httpserver: HTTPServer, sync_client: ApifyClient
+) -> None:
+    """An HTTP client that overrides `call` gives an error without the request an earlier client method sent."""
+    httpserver.expect_request('/v2/datasets/ds-1').respond_with_json({'data': _DATASET_FIXTURE})
+    sync_client.dataset('ds-1').get()
+    http_client = Mock(spec=HttpClient)
+    http_client.call.return_value = Mock(json=Mock(return_value={'data': {'id': 'kvs-1'}}))
+    custom_client = ApifyClient.with_custom_http_client(token='test', http_client=http_client)
+
+    with pytest.raises(ResponseValidationError) as exc_info:
+        custom_client.key_value_store('kvs-1').get()
+
+    assert exc_info.value.http_method is None
+    assert exc_info.value.path is None
 
 
 def test_direct_get_returns_none_on_404(httpserver: HTTPServer, sync_client: ApifyClient) -> None:

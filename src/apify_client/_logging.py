@@ -142,14 +142,25 @@ class _ContextInjectingFilter(logging.Filter):
         return True
 
 
+def _set_client_details(fun: Callable, resource_client: _BaseClient) -> None:
+    """Set the log context for a call of a resource client method.
+
+    The request method and URL are cleared, so until the method sends its first request they are unset and do not name
+    a request made earlier in the same context. `validate_response` reads them to name the request in its error.
+    """
+    log_context.client_method.set(fun.__qualname__)  # ty: ignore[missing-attribute]
+    log_context.resource_id.set(resource_client._resource_id)  # noqa: SLF001
+    log_context.method.set(None)
+    log_context.url.set(None)
+
+
 def _injects_client_details_to_log_context(fun: Callable) -> Callable:
     """Wrap a method to inject resource client details into log context before execution."""
     if inspect.iscoroutinefunction(fun):
 
         @functools.wraps(fun)
         async def async_wrapper(resource_client: _BaseClient, *args: Any, **kwargs: Any) -> Any:
-            log_context.client_method.set(fun.__qualname__)  # ty: ignore[missing-attribute]
-            log_context.resource_id.set(resource_client._resource_id)  # noqa: SLF001
+            _set_client_details(fun, resource_client)
 
             return await fun(resource_client, *args, **kwargs)
 
@@ -159,8 +170,7 @@ def _injects_client_details_to_log_context(fun: Callable) -> Callable:
 
         @functools.wraps(fun)
         async def async_generator_wrapper(resource_client: _BaseClient, *args: Any, **kwargs: Any) -> Any:
-            log_context.client_method.set(fun.__qualname__)  # ty: ignore[missing-attribute]
-            log_context.resource_id.set(resource_client._resource_id)  # noqa: SLF001
+            _set_client_details(fun, resource_client)
 
             async for item in fun(resource_client, *args, **kwargs):
                 yield item
@@ -169,8 +179,7 @@ def _injects_client_details_to_log_context(fun: Callable) -> Callable:
 
     @functools.wraps(fun)
     def wrapper(resource_client: _BaseClient, *args: Any, **kwargs: Any) -> Any:
-        log_context.client_method.set(fun.__qualname__)  # ty: ignore[missing-attribute]
-        log_context.resource_id.set(resource_client._resource_id)  # noqa: SLF001
+        _set_client_details(fun, resource_client)
 
         return fun(resource_client, *args, **kwargs)
 

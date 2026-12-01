@@ -186,7 +186,6 @@ jobs:
           tests-concurrency: "16"
           upload-coverage: ${{ matrix.os == 'ubuntu-latest' && matrix.python-version == '3.15' }}
           codecov-token: ${{ secrets.CODECOV_TOKEN }}
-          apify-httpbin-token: ${{ secrets.APIFY_HTTPBIN_TOKEN }}
 
   # Integration tests are inlined (not calling the reusable workflow) to avoid GitHub's compile-time secret
   # validation for nested reusable workflows, which fails on fork PRs where repo secrets are not available.
@@ -283,5 +282,3 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: apify/actions/python-docs-check@v1.9.0
-        with:
-          apify-signing-token: ${{ secrets.APIFY_SIGNING_TOKEN }}

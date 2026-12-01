@@ -52,11 +52,11 @@ Retries with exponential backoff help reduce the load on the server and increase
 
 ## Retry unprocessed requests in batch adds
 
-When the API rate-limits a batch of added requests, it responds with HTTP 200 and lists the requests it skipped in `unprocessedRequests`. The client's HTTP retries don't apply to such a response, because it's a success. For this case, <ApiLink to="class/RequestQueueClient#batch_add_requests">`RequestQueueClient.batch_add_requests`</ApiLink> retries the skipped requests itself. Each retry sends only the requests the API hasn't processed yet.
+When the API rate-limits a batch of added requests, it responds with HTTP 200 and lists the requests it skipped in `unprocessedRequests`. The client's HTTP retries don't apply to such a response, because it's a success. By default, <ApiLink to="class/RequestQueueClient#batch_add_requests">`RequestQueueClient.batch_add_requests`</ApiLink> doesn't retry the skipped requests and returns them in `unprocessed_requests`. You can make the client retry them itself. Each retry sends only the requests the API hasn't processed yet.
 
-You can customize this behavior using the following arguments of `batch_add_requests`:
+You can enable and customize this behavior using the following arguments of `batch_add_requests`:
 
-- `max_unprocessed_requests_retries`: Defines the maximum number of retries, 3 by default. Set it to `0` to disable retries.
+- `max_unprocessed_requests_retries`: Defines the maximum number of retries, 0 by default. Set it to a positive number to enable retries.
 - `min_delay_between_unprocessed_requests_retries`: Sets the minimum delay before the first retry as a `timedelta`, 500 milliseconds by default. Each later retry waits about twice as long as the one before it.
 
 Requests that are still unprocessed after the last retry are returned in `unprocessed_requests`. If a retry call fails, the client logs the error and returns the requests it didn't add as unprocessed.

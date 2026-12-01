@@ -101,6 +101,7 @@ async def test_batch_processed_partially_async(httpserver: HTTPServer) -> None:
 
     batch_response = await rq_client.batch_add_requests(
         requests=requests,
+        max_unprocessed_requests_retries=3,
         min_delay_between_unprocessed_requests_retries=timedelta(milliseconds=1),
     )
     assert handler.call_count == 4
@@ -286,6 +287,7 @@ def test_batch_processed_partially_sync(httpserver: HTTPServer) -> None:
 
     batch_response = rq_client.batch_add_requests(
         requests=requests,
+        max_unprocessed_requests_retries=3,
         min_delay_between_unprocessed_requests_retries=timedelta(milliseconds=1),
     )
     assert handler.call_count == 4
@@ -345,6 +347,7 @@ async def test_batch_add_requests_retries_unprocessed_requests_async(httpserver:
 
     result = await rq_client.batch_add_requests(
         requests=requests,
+        max_unprocessed_requests_retries=3,
         min_delay_between_unprocessed_requests_retries=timedelta(milliseconds=1),
     )
 
@@ -379,6 +382,7 @@ def test_batch_add_requests_retries_unprocessed_requests_sync(httpserver: HTTPSe
 
     result = rq_client.batch_add_requests(
         requests=requests,
+        max_unprocessed_requests_retries=3,
         min_delay_between_unprocessed_requests_retries=timedelta(milliseconds=1),
     )
 
@@ -529,6 +533,7 @@ async def test_batch_add_requests_retry_round_error_returns_partial_result_async
     with caplog.at_level(logging.ERROR, logger='apify_client'):
         result = await rq_client.batch_add_requests(
             requests=requests,
+            max_unprocessed_requests_retries=3,
             min_delay_between_unprocessed_requests_retries=timedelta(milliseconds=1),
         )
 
@@ -572,6 +577,7 @@ def test_batch_add_requests_retry_round_error_returns_partial_result_sync(
     with caplog.at_level(logging.ERROR, logger='apify_client'):
         result = rq_client.batch_add_requests(
             requests=requests,
+            max_unprocessed_requests_retries=3,
             min_delay_between_unprocessed_requests_retries=timedelta(milliseconds=1),
         )
 
@@ -604,6 +610,7 @@ async def test_batch_add_requests_retry_round_invalid_response_raises_async(http
     with pytest.raises(ValidationError):
         await rq_client.batch_add_requests(
             requests=requests,
+            max_unprocessed_requests_retries=3,
             min_delay_between_unprocessed_requests_retries=timedelta(milliseconds=1),
         )
 
@@ -631,6 +638,7 @@ def test_batch_add_requests_retry_round_invalid_response_raises_sync(httpserver:
     with pytest.raises(ValidationError):
         rq_client.batch_add_requests(
             requests=requests,
+            max_unprocessed_requests_retries=3,
             min_delay_between_unprocessed_requests_retries=timedelta(milliseconds=1),
         )
 

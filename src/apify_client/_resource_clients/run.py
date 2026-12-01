@@ -36,7 +36,7 @@ if TYPE_CHECKING:
         RequestQueueClientAsync,
     )
     from apify_client._resource_clients.dataset import DatasetItemsPage
-    from apify_client.types import Timeout
+    from apify_client.types import ActorInput, Timeout
 
 
 @docs_group('Resource clients')
@@ -175,7 +175,7 @@ class RunClient(ResourceClient):
         *,
         target_actor_id: str,
         target_actor_build: str | None = None,
-        run_input: Any = None,
+        run_input: ActorInput | None = None,
         content_type: str | None = None,
         timeout: Timeout = 'medium',
     ) -> Run:
@@ -771,7 +771,7 @@ class RunClientAsync(ResourceClientAsync):
         *,
         target_actor_id: str,
         target_actor_build: str | None = None,
-        run_input: Any = None,
+        run_input: ActorInput | None = None,
         content_type: str | None = None,
         timeout: Timeout = 'medium',
     ) -> Run:

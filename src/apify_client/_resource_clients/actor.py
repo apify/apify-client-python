@@ -57,7 +57,7 @@ if TYPE_CHECKING:
         WebhookCollectionClient,
         WebhookCollectionClientAsync,
     )
-    from apify_client.types import Timeout, WebhooksList
+    from apify_client.types import ActorInput, Timeout, WebhooksList
 
 _PricingInfo = (
     PayPerEventActorPricingInfo
@@ -279,7 +279,7 @@ class ActorClient(ResourceClient):
     def start(
         self,
         *,
-        run_input: Any = None,
+        run_input: ActorInput | None = None,
         content_type: str | None = None,
         build: str | None = None,
         max_items: int | None = None,
@@ -373,7 +373,7 @@ class ActorClient(ResourceClient):
     def call(
         self,
         *,
-        run_input: Any = None,
+        run_input: ActorInput | None = None,
         content_type: str | None = None,
         build: str | None = None,
         max_items: int | None = None,
@@ -616,7 +616,7 @@ class ActorClient(ResourceClient):
 
     def validate_input(
         self,
-        run_input: Any = None,
+        run_input: ActorInput | None = None,
         *,
         build: str | None = None,
         content_type: str | None = None,
@@ -913,7 +913,7 @@ class ActorClientAsync(ResourceClientAsync):
     async def start(
         self,
         *,
-        run_input: Any = None,
+        run_input: ActorInput | None = None,
         content_type: str | None = None,
         build: str | None = None,
         max_items: int | None = None,
@@ -1007,7 +1007,7 @@ class ActorClientAsync(ResourceClientAsync):
     async def call(
         self,
         *,
-        run_input: Any = None,
+        run_input: ActorInput | None = None,
         content_type: str | None = None,
         build: str | None = None,
         max_items: int | None = None,
@@ -1251,7 +1251,7 @@ class ActorClientAsync(ResourceClientAsync):
 
     async def validate_input(
         self,
-        run_input: Any = None,
+        run_input: ActorInput | None = None,
         *,
         build: str | None = None,
         content_type: str | None = None,

@@ -3,7 +3,7 @@ from __future__ import annotations
 from collections.abc import AsyncIterable, Iterable, Mapping, Sequence
 from datetime import datetime, timedelta
 from decimal import Decimal
-from typing import IO, TYPE_CHECKING, Literal, Protocol
+from typing import IO, TYPE_CHECKING, Any, Literal, Protocol
 
 from apify_client._models import CreateWebhookRequest, WebhookRepresentation
 from apify_client._typeddicts import (
@@ -102,6 +102,14 @@ resource client exposes on its own.
 Streaming is experimental, and its behavior and interface may change in future versions.
 """
 
+ActorInput = Mapping[str, Any] | Sequence[Mapping[str, Any]] | bytes | bytearray | str | StreamedBodySource
+"""Type for the `run_input` parameter on Actor `start`, `call`, and `validate_input`, and on run `metamorph`.
+
+A mapping or a sequence of mappings is serialized to JSON. Bytes and a string are sent as they are, typically with a
+`content_type`, and a `StreamedBodySource` is streamed to the API in chunks. An Actor with an input schema accepts
+only a JSON object.
+"""
+
 JsonSerializable = Mapping[str, 'JsonSerializable'] | Sequence['JsonSerializable'] | str | int | float | bool | None
 """Recursive type for JSON-serializable values - primitives plus objects and arrays with JSON-serializable contents.
 
@@ -109,6 +117,7 @@ Based on the definition discussed in https://github.com/python/typing/issues/182
 """
 
 __all__ = [
+    'ActorInput',
     'HttpCompressionAlgorithm',
     'JsonSerializable',
     'QueryParamValue',

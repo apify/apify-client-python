@@ -9,6 +9,7 @@ import pytest
 
 from .._utils import maybe_await
 from apify_client._models import ListOfStoreActors, StoreActor
+from apify_client._resource_clients.store_collection import StoreSearchResult
 
 if TYPE_CHECKING:
     from apify_client import ApifyClient, ApifyClientAsync
@@ -22,12 +23,62 @@ async def test_store_list(client: ApifyClient | ApifyClientAsync) -> None:
     assert len(actors_list.items) > 0  # Store always has actors
 
 
-async def test_store_list_with_search(client: ApifyClient | ApifyClientAsync) -> None:
-    """Test listing store with search filter."""
-    store_page = await maybe_await(client.store().list(limit=5, search='web scraper'))
+async def test_store_search(client: ApifyClient | ApifyClientAsync) -> None:
+    """Test that a store search returns the best matches as one page."""
+    result = await maybe_await(client.store().search('web scraper', limit=5))
+    assert isinstance(result, StoreSearchResult)
+    # The public store holds thousands of scrapers, so the page is always full.
+    assert len(result.items) == 5
+    assert result.limit == 5
+    for actor in result.items:
+        assert isinstance(actor, StoreActor)
+
+
+async def test_store_search_returns_at_most_100_actors(client: ApifyClient | ApifyClientAsync) -> None:
+    """Test that a store search returns at most 100 Actors, whatever limit it is asked for."""
+    default_result = await maybe_await(client.store().search('scraper'))
+    large_result = await maybe_await(client.store().search('scraper', limit=1000))
+    assert default_result.limit == 100
+    assert len(default_result.items) == 100
+    assert large_result.limit == 100
+    assert len(large_result.items) == 100
+
+
+async def test_store_search_without_matches(client: ApifyClient | ApifyClientAsync) -> None:
+    """Test that a store search returns nothing for a query that matches no Actor."""
+    result = await maybe_await(client.store().search('qzxjvkwpqzxjvkwp'))
+    assert result.items == []
+
+
+async def test_store_search_filter_by_username(client: ApifyClient | ApifyClientAsync) -> None:
+    """Test a store search filtered by a known username (apify)."""
+    result = await maybe_await(client.store().search('scraper', limit=10, username='apify'))
+    assert len(result.items) > 0
+    for actor in result.items:
+        assert actor.username == 'apify'
+
+
+async def test_store_list_with_deprecated_search(client: ApifyClient | ApifyClientAsync) -> None:
+    """Test that the store listing still accepts the deprecated `search` and returns the search page."""
+    with pytest.warns(DeprecationWarning, match='`search` argument is deprecated'):
+        store_page = await maybe_await(client.store().list(limit=5, search='web scraper'))
     assert isinstance(store_page, ListOfStoreActors)
-    assert store_page.items is not None
-    assert isinstance(store_page.items, list)
+    assert len(store_page.items) == 5
+
+
+async def test_store_iterate_with_deprecated_search(client: ApifyClient | ApifyClientAsync, *, is_async: bool) -> None:
+    """Test that iterating with the deprecated `search` ends after the single page the API has for a search."""
+    with pytest.warns(DeprecationWarning, match='`search` argument is deprecated'):
+        iterator = client.store().iterate(search='scraper')
+    if is_async:
+        assert isinstance(iterator, AsyncIterator)
+        collected = [actor async for actor in iterator]
+    else:
+        assert isinstance(iterator, Iterator)
+        collected = list(iterator)
+
+    assert len(collected) == 100
+    assert len({actor.id for actor in collected}) == 100
 
 
 async def test_store_list_pagination(client: ApifyClient | ApifyClientAsync) -> None:
@@ -73,7 +124,8 @@ async def test_store_list_accepts_sort_by(client: ApifyClient | ApifyClientAsync
 
     The API accepts `sortBy` for compatibility but ignores it, so the order is not asserted.
     """
-    page = await maybe_await(client.store().list(limit=10, sort_by='popularity'))
+    with pytest.warns(DeprecationWarning, match='`sort_by` argument is deprecated'):
+        page = await maybe_await(client.store().list(limit=10, sort_by='popularity'))
     assert isinstance(page, ListOfStoreActors)
     assert len(page.items) > 0
 

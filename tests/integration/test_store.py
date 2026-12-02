@@ -1,4 +1,4 @@
-"""Unified tests for store (sync + async)."""
+"""Unified tests for Apify Store (sync + async)."""
 
 from __future__ import annotations
 
@@ -16,15 +16,15 @@ if TYPE_CHECKING:
 
 
 async def test_store_list(client: ApifyClient | ApifyClientAsync) -> None:
-    """Test listing public Actors in the store."""
+    """Test listing public Actors in the Store."""
     actors_list = await maybe_await(client.store().list(limit=10))
     assert isinstance(actors_list, ListOfStoreActors)
     assert actors_list.items is not None
-    assert len(actors_list.items) > 0  # Store always has actors
+    assert len(actors_list.items) > 0  # Store always has Actors
 
 
 async def test_store_search(client: ApifyClient | ApifyClientAsync) -> None:
-    """Test that a store search returns the best matches as one page."""
+    """Test that a Store search returns the best matches as one page."""
     result = await maybe_await(client.store().search('web scraper', limit=5))
     assert isinstance(result, StoreSearchResult)
     assert 0 < len(result.items) <= 5
@@ -34,7 +34,7 @@ async def test_store_search(client: ApifyClient | ApifyClientAsync) -> None:
 
 
 async def test_store_search_returns_at_most_100_actors(client: ApifyClient | ApifyClientAsync) -> None:
-    """Test that a store search returns at most 100 Actors, whatever limit it is asked for."""
+    """Test that a Store search returns at most 100 Actors, whatever limit it is asked for."""
     default_result = await maybe_await(client.store().search('scraper'))
     large_result = await maybe_await(client.store().search('scraper', limit=1000))
     assert default_result.limit == 100
@@ -44,7 +44,7 @@ async def test_store_search_returns_at_most_100_actors(client: ApifyClient | Api
 
 
 async def test_store_search_filter_by_username(client: ApifyClient | ApifyClientAsync) -> None:
-    """Test a store search filtered by a known username (apify)."""
+    """Test a Store search filtered by a known username (apify)."""
     result = await maybe_await(client.store().search('scraper', limit=10, username='apify'))
     assert len(result.items) > 0
     for actor in result.items:
@@ -52,7 +52,7 @@ async def test_store_search_filter_by_username(client: ApifyClient | ApifyClient
 
 
 async def test_store_list_with_deprecated_search(client: ApifyClient | ApifyClientAsync) -> None:
-    """Test that the store listing still accepts the deprecated `search` and returns the search page."""
+    """Test that the Store listing still accepts the deprecated `search` and returns the search page."""
     with pytest.warns(DeprecationWarning, match='`search` argument is deprecated'):
         store_page = await maybe_await(client.store().list(limit=5, search='web scraper'))
     assert isinstance(store_page, ListOfStoreActors)
@@ -76,7 +76,7 @@ async def test_store_iterate_with_deprecated_search(client: ApifyClient | ApifyC
 
 
 async def test_store_list_pagination(client: ApifyClient | ApifyClientAsync) -> None:
-    """Test store listing pagination."""
+    """Test Store listing pagination."""
     page1 = await maybe_await(client.store().list(limit=5, offset=0))
     page2 = await maybe_await(client.store().list(limit=5, offset=5))
     assert isinstance(page1, ListOfStoreActors)
@@ -88,7 +88,7 @@ async def test_store_list_pagination(client: ApifyClient | ApifyClientAsync) -> 
 
 @pytest.mark.parametrize('pricing_model', ['FREE', 'FLAT_PRICE_PER_MONTH', 'PRICE_PER_DATASET_ITEM', 'PAY_PER_EVENT'])
 async def test_store_list_filter_by_pricing_model(client: ApifyClient | ApifyClientAsync, pricing_model: str) -> None:
-    """Test listing store actors filtered by each supported pricing model.
+    """Test listing Store Actors filtered by each supported pricing model.
 
     This exercises both the filter parameter and the Pydantic models that parse the responses for each
     pricing variant.
@@ -105,7 +105,7 @@ async def test_store_list_filter_by_pricing_model(client: ApifyClient | ApifyCli
 
 
 async def test_store_list_filter_by_username(client: ApifyClient | ApifyClientAsync) -> None:
-    """Test listing store actors filtered by a known username (apify)."""
+    """Test listing Store Actors filtered by a known username (apify)."""
     page = await maybe_await(client.store().list(limit=10, username='apify'))
     assert isinstance(page, ListOfStoreActors)
     assert len(page.items) > 0
@@ -114,7 +114,7 @@ async def test_store_list_filter_by_username(client: ApifyClient | ApifyClientAs
 
 
 async def test_store_list_accepts_sort_by(client: ApifyClient | ApifyClientAsync) -> None:
-    """Test that the store listing accepts the deprecated `sort_by`.
+    """Test that the Store listing accepts the deprecated `sort_by`.
 
     The API accepts `sortBy` for compatibility but ignores it, so the order is not asserted.
     """
@@ -125,7 +125,7 @@ async def test_store_list_accepts_sort_by(client: ApifyClient | ApifyClientAsync
 
 
 async def test_store_iterate(client: ApifyClient | ApifyClientAsync, *, is_async: bool) -> None:
-    """Test paginated iteration over store Actors."""
+    """Test paginated iteration over Store Actors."""
     iterator = client.store().iterate(limit=20)
     collected: list[StoreActor] = []
     if is_async:

@@ -1,0 +1,7 @@
+{
+  "denyGlobs": [
+    "src/apify_client/_models.py",
+    "src/apify_client/_typeddicts.py",
+    "src/apify_client/_literals.py"
+  ]
+}

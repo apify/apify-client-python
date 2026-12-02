@@ -62,6 +62,8 @@ class ResourceClientBase(metaclass=WithLogDetailsClient):
         """
         if resource_path.endswith('/'):
             raise ValueError('resource_path must not end with "/"')
+        if resource_id is not None and resource_id == '':
+            raise ValueError('resource_id must not be an empty string')
 
         self._base_url = base_url
         self._api_base_url = api_base_url or base_url

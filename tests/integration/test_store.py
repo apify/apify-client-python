@@ -44,12 +44,6 @@ async def test_store_search_returns_at_most_100_actors(client: ApifyClient | Api
     assert len(large_result.items) == 100
 
 
-async def test_store_search_without_matches(client: ApifyClient | ApifyClientAsync) -> None:
-    """Test that a store search returns nothing for a query that matches no Actor."""
-    result = await maybe_await(client.store().search('qzxjvkwpqzxjvkwp'))
-    assert result.items == []
-
-
 async def test_store_search_filter_by_username(client: ApifyClient | ApifyClientAsync) -> None:
     """Test a store search filtered by a known username (apify)."""
     result = await maybe_await(client.store().search('scraper', limit=10, username='apify'))

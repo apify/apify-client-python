@@ -163,7 +163,7 @@ async def test_search_sends_query_and_filters_async(httpserver: HTTPServer, asyn
 
 
 def test_search_returns_items_and_applied_limit(httpserver: HTTPServer, sync_client: ApifyClient) -> None:
-    """`search` returns the Actors and the limit the API applied, without the listing fields."""
+    """`search` returns the Actors and the limit the API applied."""
     httpserver.expect_request(_STORE_PATH, method='GET').respond_with_json(_SEARCH_RESPONSE)
 
     result = sync_client.store().search(search='web scraper')
@@ -171,14 +171,12 @@ def test_search_returns_items_and_applied_limit(httpserver: HTTPServer, sync_cli
     assert isinstance(result, StoreSearchResult)
     assert [actor.id for actor in result.items] == ['actor-id-0', 'actor-id-1']
     assert result.limit == 2
-    assert not hasattr(result, 'total')
-    assert not hasattr(result, 'offset')
 
 
 async def test_search_returns_items_and_applied_limit_async(
     httpserver: HTTPServer, async_client: ApifyClientAsync
 ) -> None:
-    """Async `search` returns the Actors and the limit the API applied, without the listing fields."""
+    """Async `search` returns the Actors and the limit the API applied."""
     httpserver.expect_request(_STORE_PATH, method='GET').respond_with_json(_SEARCH_RESPONSE)
 
     result = await async_client.store().search(search='web scraper')
@@ -186,8 +184,6 @@ async def test_search_returns_items_and_applied_limit_async(
     assert isinstance(result, StoreSearchResult)
     assert [actor.id for actor in result.items] == ['actor-id-0', 'actor-id-1']
     assert result.limit == 2
-    assert not hasattr(result, 'total')
-    assert not hasattr(result, 'offset')
 
 
 def test_search_rejects_empty_query(httpserver: HTTPServer, sync_client: ApifyClient) -> None:

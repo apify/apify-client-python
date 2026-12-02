@@ -36,7 +36,7 @@ if TYPE_CHECKING:
         RequestQueueClientAsync,
     )
     from apify_client._resource_clients.dataset import DatasetItemsPage
-    from apify_client.types import Timeout
+    from apify_client.types import ActorInput, Timeout
 
 
 @docs_group('Resource clients')
@@ -175,7 +175,7 @@ class RunClient(ResourceClient):
         *,
         target_actor_id: str,
         target_actor_build: str | None = None,
-        run_input: Any = None,
+        run_input: ActorInput | None = None,
         content_type: str | None = None,
         timeout: Timeout = 'medium',
     ) -> Run:
@@ -188,10 +188,9 @@ class RunClient(ResourceClient):
             target_actor_build: The build of the target Actor. It can be either a build tag or build number.
                 By default, the run uses the build specified in the default run configuration for the target Actor
                 (typically the latest build).
-            run_input: The input to pass to the new run. Accepts the same values as
-                `KeyValueStoreClient.set_record`, including an `io.IOBase` stream such as an open file, an iterable
-                of byte chunks, or a streamed `HttpResponse`, which are uploaded in chunks without being held in
-                memory. Streaming is experimental, and its behavior may change in future versions.
+            run_input: The input to pass to the new run. See `ActorInput` for the accepted values. A stream, such as an
+                open file, an iterable of byte chunks, or a streamed `HttpResponse`, is uploaded in chunks without being
+                held in memory. Streaming is experimental, and its behavior may change in future versions.
             content_type: The content type of the input.
             timeout: Timeout for the API HTTP request.
 
@@ -771,7 +770,7 @@ class RunClientAsync(ResourceClientAsync):
         *,
         target_actor_id: str,
         target_actor_build: str | None = None,
-        run_input: Any = None,
+        run_input: ActorInput | None = None,
         content_type: str | None = None,
         timeout: Timeout = 'medium',
     ) -> Run:
@@ -784,10 +783,9 @@ class RunClientAsync(ResourceClientAsync):
             target_actor_build: The build of the target Actor. It can be either a build tag or build number.
                 By default, the run uses the build specified in the default run configuration for the target Actor
                 (typically the latest build).
-            run_input: The input to pass to the new run. Accepts the same values as
-                `KeyValueStoreClientAsync.set_record`, including an `io.IOBase` stream such as an open file, an iterable
-                of byte chunks, or a streamed `HttpResponse`, which are uploaded in chunks without being held in
-                memory. Streaming is experimental, and its behavior may change in future versions.
+            run_input: The input to pass to the new run. See `ActorInput` for the accepted values. A stream, such as an
+                open file, an iterable of byte chunks, or a streamed `HttpResponse`, is uploaded in chunks without being
+                held in memory. Streaming is experimental, and its behavior may change in future versions.
             content_type: The content type of the input.
             timeout: Timeout for the API HTTP request.
 

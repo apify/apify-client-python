@@ -14,6 +14,7 @@ All notable changes to this project will be documented in this file.
 - Support run log redirection in `TaskClient.call` ([#1252](https://github.com/apify/apify-client-python/pull/1252)) ([739f097](https://github.com/apify/apify-client-python/commit/739f0970d5eb0b047c32091c7468cfee45d6d749)) by [@Pijukatel](https://github.com/Pijukatel)
 - Add `since` to streamed logs and reopen closed streams ([#1253](https://github.com/apify/apify-client-python/pull/1253)) ([9308782](https://github.com/apify/apify-client-python/commit/9308782c4cde8d1814d2d821186fbd2a233a3fbd)) by [@Pijukatel](https://github.com/Pijukatel)
 - Retry unprocessed requests in `batch_add_requests` ([#1244](https://github.com/apify/apify-client-python/pull/1244)) ([3990028](https://github.com/apify/apify-client-python/commit/39900285e046960b7f249c84d5df8017d6331487)) by [@cobanfurkanx](https://github.com/cobanfurkanx), closes [#1134](https://github.com/apify/apify-client-python/issues/1134)
+- Split Store search from the Store listing ([#1273](https://github.com/apify/apify-client-python/pull/1273)) ([9d9df3d](https://github.com/apify/apify-client-python/commit/9d9df3dc47da9fa93d8b38ff5f098f5e9c3a6e40)) by [@Pijukatel](https://github.com/Pijukatel), closes [#1270](https://github.com/apify/apify-client-python/issues/1270)
 
 ### 🐛 Bug Fixes
 

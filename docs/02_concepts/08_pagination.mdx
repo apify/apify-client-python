@@ -16,6 +16,8 @@ import IterateItemsAsyncExample from '!!raw-loader!./code/08_iterate_items_async
 import IterateItemsSyncExample from '!!raw-loader!./code/08_iterate_items_sync.py';
 import IterateCollectionAsyncExample from '!!raw-loader!./code/08_iterate_collection_async.py';
 import IterateCollectionSyncExample from '!!raw-loader!./code/08_iterate_collection_sync.py';
+import StoreSearchAsyncExample from '!!raw-loader!./code/08_store_search_async.py';
+import StoreSearchSyncExample from '!!raw-loader!./code/08_store_search_sync.py';
 
 Most methods named `list` or `list_something` in the Apify client return a page model — a [Pydantic](https://docs.pydantic.dev/latest/) model such as <ApiLink to="class/ListOfActors">`ListOfActors`</ApiLink> or <ApiLink to="class/ListOfDatasets">`ListOfDatasets`</ApiLink>. Unstructured dataset items use the <ApiLink to="class/DatasetItemsPage">`DatasetItemsPage`</ApiLink> dataclass instead. All page models share a consistent interface for working with paginated data and expose the following fields:
 
@@ -27,7 +29,7 @@ Most methods named `list` or `list_something` in the Apify client return a page 
 
 On <ApiLink to="class/DatasetItemsPage">`DatasetItemsPage`</ApiLink>, `count` reports how many dataset rows the API scanned for the page. Filters drop items from a page and `unwind` multiplies them, so a page can hold fewer or more items than `count`.
 
-Some methods paginate differently. For example, <ApiLink to="class/RequestQueueClient#list_requests">`RequestQueueClient.list_requests`</ApiLink> returns a cursor-based <ApiLink to="class/ListOfRequests">`ListOfRequests`</ApiLink> without the `total`, `offset`, and `count` fields. To fetch the next page, pass its `next_cursor` value back as the `cursor` parameter. Other examples include `list_keys` and `list_head`. <ApiLink to="class/StoreCollectionClient#search">`StoreCollectionClient.search`</ApiLink> doesn't paginate at all: it returns the Actors that match a query best, 100 at most, as a <ApiLink to="class/StoreSearchResult">`StoreSearchResult`</ApiLink> without the `total`, `offset`, and `count` fields, and there is no next page. Regardless, the primary results are always stored under the `items` field, and the `limit` field can be used to control the number of results returned.
+Some methods paginate differently. For example, <ApiLink to="class/RequestQueueClient#list_requests">`RequestQueueClient.list_requests`</ApiLink> returns a cursor-based <ApiLink to="class/ListOfRequests">`ListOfRequests`</ApiLink> without the `total`, `offset`, and `count` fields. To fetch the next page, pass its `next_cursor` value back as the `cursor` parameter. Other examples include `list_keys` and `list_head`. <ApiLink to="class/StoreCollectionClient#search">`StoreCollectionClient.search`</ApiLink> doesn't paginate at all. For details, see [Search Apify Store](#search-apify-store). Regardless, the primary results are always stored under the `items` field, and the `limit` field can be used to control the number of results returned.
 
 The following example shows how to fetch all items from a dataset using pagination:
 
@@ -89,3 +91,29 @@ The next example uses `iterate_items` on a dataset client to stream items past a
 </Tabs>
 
 To read the items of a run that's still going, use <ApiLink to="class/RunClient#iterate_dataset_items">`RunClient.iterate_dataset_items`</ApiLink>. Its `offset` and `limit` also count dataset rows. For details, see [Retrieve Actor data](/api/client/python/docs/guides/retrieve-actor-data#read-items-while-the-run-is-going).
+
+## Search Apify Store
+
+<ApiLink to="class/StoreCollectionClient#list">`StoreCollectionClient.list`</ApiLink> and <ApiLink to="class/StoreCollectionClient#iterate">`StoreCollectionClient.iterate`</ApiLink> go through all Actors in [Apify Store](https://apify.com/store), page by page, in Store order. To find Actors by a text query, use <ApiLink to="class/StoreCollectionClient#search">`StoreCollectionClient.search`</ApiLink> instead.
+
+A search isn't paginated. The API returns the Actors that match the query best as a single page of at most 100 Actors, ordered by relevance. There is no next page and no `offset`, and the API doesn't report how many Actors match in total. The method therefore returns a <ApiLink to="class/StoreSearchResult">`StoreSearchResult`</ApiLink> with two fields:
+
+- `items` - The matching Actors, best match first.
+- `limit` - The limit the API applied. It's the `limit` you passed, or 100 if you passed more or none.
+
+When `items` holds as many Actors as `limit`, more Actors may match than were returned. To narrow the result, use a more specific query or the `category`, `username`, and `pricing_model` filters.
+
+<Tabs>
+    <TabItem value="AsyncExample" label="Async client" default>
+        <CodeBlock className="language-python">
+            {StoreSearchAsyncExample}
+        </CodeBlock>
+    </TabItem>
+    <TabItem value="SyncExample" label="Sync client">
+        <CodeBlock className="language-python">
+            {StoreSearchSyncExample}
+        </CodeBlock>
+    </TabItem>
+</Tabs>
+
+The `search` and `sort_by` arguments of `list` and `iterate` are deprecated and will be removed in v4. The API ignores `sort_by`, and `search` moved to the `search` method.

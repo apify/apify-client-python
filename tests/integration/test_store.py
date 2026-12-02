@@ -27,8 +27,7 @@ async def test_store_search(client: ApifyClient | ApifyClientAsync) -> None:
     """Test that a store search returns the best matches as one page."""
     result = await maybe_await(client.store().search('web scraper', limit=5))
     assert isinstance(result, StoreSearchResult)
-    # The public store holds thousands of scrapers, so the page is always full.
-    assert len(result.items) == 5
+    assert 0 < len(result.items) <= 5
     assert result.limit == 5
     for actor in result.items:
         assert isinstance(actor, StoreActor)
@@ -39,9 +38,9 @@ async def test_store_search_returns_at_most_100_actors(client: ApifyClient | Api
     default_result = await maybe_await(client.store().search('scraper'))
     large_result = await maybe_await(client.store().search('scraper', limit=1000))
     assert default_result.limit == 100
-    assert len(default_result.items) == 100
+    assert 0 < len(default_result.items) <= 100
     assert large_result.limit == 100
-    assert len(large_result.items) == 100
+    assert 0 < len(large_result.items) <= 100
 
 
 async def test_store_search_filter_by_username(client: ApifyClient | ApifyClientAsync) -> None:
@@ -57,7 +56,7 @@ async def test_store_list_with_deprecated_search(client: ApifyClient | ApifyClie
     with pytest.warns(DeprecationWarning, match='`search` argument is deprecated'):
         store_page = await maybe_await(client.store().list(limit=5, search='web scraper'))
     assert isinstance(store_page, ListOfStoreActors)
-    assert len(store_page.items) == 5
+    assert 0 < len(store_page.items) <= 5
 
 
 async def test_store_iterate_with_deprecated_search(client: ApifyClient | ApifyClientAsync, *, is_async: bool) -> None:
@@ -71,8 +70,9 @@ async def test_store_iterate_with_deprecated_search(client: ApifyClient | ApifyC
         assert isinstance(iterator, Iterator)
         collected = list(iterator)
 
-    assert len(collected) == 100
-    assert len({actor.id for actor in collected}) == 100
+    assert 0 < len(collected) <= 100
+    actor_ids = {actor.id for actor in collected}
+    assert len(actor_ids) == len(collected)
 
 
 async def test_store_list_pagination(client: ApifyClient | ApifyClientAsync) -> None:

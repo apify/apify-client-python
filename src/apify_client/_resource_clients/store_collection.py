@@ -5,7 +5,8 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
 from apify_client._docs import docs_group
-from apify_client._models import ListOfStoreActors, ListOfStoreActorsResponse
+from apify_client._logging import _set_client_details
+from apify_client._models import ListOfStoreActors, ListOfStoreActorsResponse, StoreActor
 from apify_client._pagination import get_items_iterator, get_items_iterator_async
 from apify_client._resource_clients._resource_client import ResourceClient, ResourceClientAsync
 from apify_client._utils.http import validate_response
@@ -13,7 +14,6 @@ from apify_client._utils.http import validate_response
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
 
-    from apify_client._models import StoreActor
     from apify_client.types import Timeout
 
 
@@ -22,8 +22,8 @@ if TYPE_CHECKING:
 class StoreSearchResult:
     """The single page of Actors returned by the `search` method.
 
-    The API answers a store search with one page of the best matches. It reports the number of Actors returned as
-    the total and zero as the offset, whatever the query matches, so this class has no `total`, `offset` or `count`.
+    The API answers an Apify Store search with one page of the best matches. It reports the number of Actors returned
+    as the total and zero as the offset, whatever the query matches, so this class has no `total`, `offset` or `count`.
     """
 
     items: list[StoreActor]
@@ -38,29 +38,35 @@ class StoreSearchResult:
 
 
 def _warn_about_deprecated_arguments(*, search: str | None, sort_by: str | None) -> None:
-    """Emit a `DeprecationWarning` for each deprecated argument that is set, pointing at the caller of the method."""
-    if search is not None:
+    """Emit a `DeprecationWarning` for each deprecated argument that is set, pointing at the caller of the method.
+
+    An empty `search` is not a search, so it gets no warning: the API answers it with the Store listing, and the
+    `search` method rejects it.
+    """
+    # The frames up to the caller are this helper, the public method and its `WithLogDetailsClient` wrapper.
+    stacklevel = 4
+    if search:
         warnings.warn(
             'The `search` argument is deprecated and will be removed in v4. Use the `search` method instead.',
             DeprecationWarning,
-            stacklevel=4,
+            stacklevel=stacklevel,
         )
     if sort_by is not None:
         warnings.warn(
             'The `sort_by` argument is deprecated and will be removed in v4. The API ignores it.',
             DeprecationWarning,
-            stacklevel=4,
+            stacklevel=stacklevel,
         )
 
 
 def _validate_search_query(search: str) -> None:
-    """Reject an empty query, which the API answers with the store listing.
+    """Reject an empty query, which the API answers with the Store listing.
 
     Raises:
         ValueError: If `search` is empty.
     """
     if not search:
-        raise ValueError('`search` must not be empty. To go through the store without a query, use `list`.')
+        raise ValueError('`search` must not be empty. To go through the Store without a query, use `list`.')
 
 
 def _iterate_page(get_page: Callable[[], ListOfStoreActors]) -> Iterator[StoreActor]:
@@ -78,9 +84,9 @@ async def _iterate_page_async(get_page: Callable[[], Awaitable[ListOfStoreActors
 
 @docs_group('Resource clients')
 class StoreCollectionClient(ResourceClient):
-    """Sub-client for the Apify store collection.
+    """Sub-client for the Apify Store collection.
 
-    Provides methods to browse the Apify store, e.g. list available Actors or search them. Obtain an instance via an
+    Provides methods to browse the Apify Store, e.g. list available Actors or search them. Obtain an instance via an
     appropriate method on the `ApifyClient` class.
     """
 
@@ -108,7 +114,7 @@ class StoreCollectionClient(ResourceClient):
         include_unrunnable_actors: bool | None = None,
         timeout: Timeout = 'medium',
     ) -> ListOfStoreActors:
-        """List Actors in Apify store, ordered by their position in the store.
+        """List Actors in Apify Store, ordered by their position in the Store.
 
         https://docs.apify.com/api/v2/#/reference/store/store-actors-collection/get-list-of-actors-in-store
 
@@ -157,7 +163,7 @@ class StoreCollectionClient(ResourceClient):
         chunk_size: int | None = None,
         timeout: Timeout = 'medium',
     ) -> Iterator[StoreActor]:
-        """Iterate over Actors in Apify store, ordered by their position in the store.
+        """Iterate over Actors in Apify Store, ordered by their position in the Store.
 
         Simple `list` does only one API call, possibly not listing all items matching the criteria. This method
         returns an iterator that is capable of making multiple API calls to retrieve all items matching the criteria.
@@ -168,7 +174,8 @@ class StoreCollectionClient(ResourceClient):
             limit: How many Actors to list.
             offset: What Actor to include as first when retrieving the list.
             search: Deprecated. Use the `search` method. With this argument, the iterator makes a single API call and
-                yields the best matches, at most 100 Actors, as the API has no further page of a search.
+                yields the best matches, at most 100 Actors, as the API has no further page of a search. `offset` and
+                `chunk_size` have no effect then.
             sort_by: Deprecated. The API ignores this argument.
             category: Filter by this category.
             username: Filter by this username.
@@ -180,11 +187,13 @@ class StoreCollectionClient(ResourceClient):
             timeout: Timeout for the API HTTP request.
 
         Yields:
-            The Actors in the store matching the specified filters.
+            The Actors in the Store matching the specified filters.
         """
         _warn_about_deprecated_arguments(search=search, sort_by=sort_by)
 
         def _callback(*, limit: int | None = None, offset: int | None = None) -> ListOfStoreActors:
+            # Another client call between two pages overwrites the log context, so every page request sets it again.
+            _set_client_details(StoreCollectionClient.list, self)
             return self._list_actors(
                 limit=limit,
                 offset=offset,
@@ -214,12 +223,12 @@ class StoreCollectionClient(ResourceClient):
         include_unrunnable_actors: bool | None = None,
         timeout: Timeout = 'medium',
     ) -> StoreSearchResult:
-        """Search Apify store and return the Actors that match the query best, ordered by relevance.
+        """Search Apify Store and return the Actors that match the query best, ordered by relevance.
 
         The API answers a search with a single page of at most 100 Actors. There is no next page and no way to skip
         results, and the API does not report how many Actors match the query in total. A result holding as many
         Actors as its `limit` can therefore be cut off: narrow it down with a more specific query or with the
-        `category`, `username` and `pricing_model` filters. To go through the whole store, use `list` or `iterate`.
+        `category`, `username` and `pricing_model` filters. To go through the whole Store, use `list` or `iterate`.
 
         https://docs.apify.com/api/v2/#/reference/store/store-actors-collection/get-list-of-actors-in-store
 
@@ -266,7 +275,7 @@ class StoreCollectionClient(ResourceClient):
         include_unrunnable_actors: bool | None = None,
         timeout: Timeout,
     ) -> ListOfStoreActors:
-        """Request one page of store Actors, which the API fills by search when `search` is set."""
+        """Request one page of Store Actors, which the API fills by search when `search` is set."""
         result = self._list(
             timeout=timeout,
             limit=limit,
@@ -283,9 +292,9 @@ class StoreCollectionClient(ResourceClient):
 
 @docs_group('Resource clients')
 class StoreCollectionClientAsync(ResourceClientAsync):
-    """Sub-client for the Apify store collection.
+    """Sub-client for the Apify Store collection.
 
-    Provides methods to browse the Apify store, e.g. list available Actors or search them. Obtain an instance via an
+    Provides methods to browse the Apify Store, e.g. list available Actors or search them. Obtain an instance via an
     appropriate method on the `ApifyClientAsync` class.
     """
 
@@ -313,7 +322,7 @@ class StoreCollectionClientAsync(ResourceClientAsync):
         include_unrunnable_actors: bool | None = None,
         timeout: Timeout = 'medium',
     ) -> ListOfStoreActors:
-        """List Actors in Apify store, ordered by their position in the store.
+        """List Actors in Apify Store, ordered by their position in the Store.
 
         https://docs.apify.com/api/v2/#/reference/store/store-actors-collection/get-list-of-actors-in-store
 
@@ -362,7 +371,7 @@ class StoreCollectionClientAsync(ResourceClientAsync):
         chunk_size: int | None = None,
         timeout: Timeout = 'medium',
     ) -> AsyncIterator[StoreActor]:
-        """Iterate over Actors in Apify store, ordered by their position in the store.
+        """Iterate over Actors in Apify Store, ordered by their position in the Store.
 
         Simple `list` does only one API call, possibly not listing all items matching the criteria. This method
         returns an iterator that is capable of making multiple API calls to retrieve all items matching the criteria.
@@ -373,7 +382,8 @@ class StoreCollectionClientAsync(ResourceClientAsync):
             limit: How many Actors to list.
             offset: What Actor to include as first when retrieving the list.
             search: Deprecated. Use the `search` method. With this argument, the iterator makes a single API call and
-                yields the best matches, at most 100 Actors, as the API has no further page of a search.
+                yields the best matches, at most 100 Actors, as the API has no further page of a search. `offset` and
+                `chunk_size` have no effect then.
             sort_by: Deprecated. The API ignores this argument.
             category: Filter by this category.
             username: Filter by this username.
@@ -385,11 +395,13 @@ class StoreCollectionClientAsync(ResourceClientAsync):
             timeout: Timeout for the API HTTP request.
 
         Yields:
-            The Actors in the store matching the specified filters.
+            The Actors in the Store matching the specified filters.
         """
         _warn_about_deprecated_arguments(search=search, sort_by=sort_by)
 
         async def _callback(*, limit: int | None = None, offset: int | None = None) -> ListOfStoreActors:
+            # Another client call between two pages overwrites the log context, so every page request sets it again.
+            _set_client_details(StoreCollectionClientAsync.list, self)
             return await self._list_actors(
                 limit=limit,
                 offset=offset,
@@ -419,12 +431,12 @@ class StoreCollectionClientAsync(ResourceClientAsync):
         include_unrunnable_actors: bool | None = None,
         timeout: Timeout = 'medium',
     ) -> StoreSearchResult:
-        """Search Apify store and return the Actors that match the query best, ordered by relevance.
+        """Search Apify Store and return the Actors that match the query best, ordered by relevance.
 
         The API answers a search with a single page of at most 100 Actors. There is no next page and no way to skip
         results, and the API does not report how many Actors match the query in total. A result holding as many
         Actors as its `limit` can therefore be cut off: narrow it down with a more specific query or with the
-        `category`, `username` and `pricing_model` filters. To go through the whole store, use `list` or `iterate`.
+        `category`, `username` and `pricing_model` filters. To go through the whole Store, use `list` or `iterate`.
 
         https://docs.apify.com/api/v2/#/reference/store/store-actors-collection/get-list-of-actors-in-store
 
@@ -471,7 +483,7 @@ class StoreCollectionClientAsync(ResourceClientAsync):
         include_unrunnable_actors: bool | None = None,
         timeout: Timeout,
     ) -> ListOfStoreActors:
-        """Request one page of store Actors, which the API fills by search when `search` is set."""
+        """Request one page of Store Actors, which the API fills by search when `search` is set."""
         result = await self._list(
             timeout=timeout,
             limit=limit,

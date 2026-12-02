@@ -1,11 +1,14 @@
 from __future__ import annotations
 
 import json
+import logging
+import warnings
 from typing import TYPE_CHECKING, Any
 
 import pytest
 from werkzeug import Request, Response
 
+from apify_client._logging import logger_name
 from apify_client._resource_clients.store_collection import StoreSearchResult
 
 if TYPE_CHECKING:
@@ -41,9 +44,9 @@ _STORE_ACTORS = [
     for index in range(2)
 ]
 
-# The API answers a search with the same full page whatever `offset` it is sent, and reports the number of Actors
-# returned as `total`.
-_SEARCH_RESPONSE = {
+# A full page of two Actors, served for every request. The API answers a search this way: with the same page
+# whatever `offset` it is sent, and with the number of Actors returned as `total`.
+_FULL_PAGE_RESPONSE = {
     'data': {
         'total': 2,
         'offset': 0,
@@ -115,7 +118,7 @@ async def test_iterate_sends_include_unrunnable_actors_async(
 def test_search_sends_query_and_filters(httpserver: HTTPServer, sync_client: ApifyClient) -> None:
     """`search` sends one request with the query, the limit and the filters, and no offset."""
     captured: list[Request] = []
-    httpserver.expect_request(_STORE_PATH, method='GET').respond_with_handler(capture(captured, _SEARCH_RESPONSE))
+    httpserver.expect_request(_STORE_PATH, method='GET').respond_with_handler(capture(captured, _FULL_PAGE_RESPONSE))
 
     sync_client.store().search(
         'web scraper',
@@ -140,7 +143,7 @@ def test_search_sends_query_and_filters(httpserver: HTTPServer, sync_client: Api
 async def test_search_sends_query_and_filters_async(httpserver: HTTPServer, async_client: ApifyClientAsync) -> None:
     """Async `search` sends one request with the query, the limit and the filters, and no offset."""
     captured: list[Request] = []
-    httpserver.expect_request(_STORE_PATH, method='GET').respond_with_handler(capture(captured, _SEARCH_RESPONSE))
+    httpserver.expect_request(_STORE_PATH, method='GET').respond_with_handler(capture(captured, _FULL_PAGE_RESPONSE))
 
     await async_client.store().search(
         'web scraper',
@@ -164,7 +167,7 @@ async def test_search_sends_query_and_filters_async(httpserver: HTTPServer, asyn
 
 def test_search_returns_items_and_applied_limit(httpserver: HTTPServer, sync_client: ApifyClient) -> None:
     """`search` returns the Actors and the limit the API applied."""
-    httpserver.expect_request(_STORE_PATH, method='GET').respond_with_json(_SEARCH_RESPONSE)
+    httpserver.expect_request(_STORE_PATH, method='GET').respond_with_json(_FULL_PAGE_RESPONSE)
 
     result = sync_client.store().search(search='web scraper')
 
@@ -177,7 +180,7 @@ async def test_search_returns_items_and_applied_limit_async(
     httpserver: HTTPServer, async_client: ApifyClientAsync
 ) -> None:
     """Async `search` returns the Actors and the limit the API applied."""
-    httpserver.expect_request(_STORE_PATH, method='GET').respond_with_json(_SEARCH_RESPONSE)
+    httpserver.expect_request(_STORE_PATH, method='GET').respond_with_json(_FULL_PAGE_RESPONSE)
 
     result = await async_client.store().search(search='web scraper')
 
@@ -257,10 +260,11 @@ async def test_list_warns_about_deprecated_argument_async(
 def test_iterate_with_search_requests_a_single_page(httpserver: HTTPServer, sync_client: ApifyClient) -> None:
     """`iterate` with the deprecated `search` warns once and yields the single page the API has for a search."""
     captured: list[Request] = []
-    httpserver.expect_request(_STORE_PATH, method='GET').respond_with_handler(capture(captured, _SEARCH_RESPONSE))
+    httpserver.expect_request(_STORE_PATH, method='GET').respond_with_handler(capture(captured, _FULL_PAGE_RESPONSE))
 
+    # The limit leaves room for a second page, so an iterator that pages a search sends two requests.
     with pytest.warns(DeprecationWarning, match='`search` argument is deprecated') as record:
-        actors = list(sync_client.store().iterate(search='web scraper'))
+        actors = list(sync_client.store().iterate(search='web scraper', limit=4))
 
     assert [warning.filename for warning in record] == [__file__]
     assert [actor.id for actor in actors] == ['actor-id-0', 'actor-id-1']
@@ -272,10 +276,11 @@ async def test_iterate_with_search_requests_a_single_page_async(
 ) -> None:
     """Async `iterate` with the deprecated `search` warns once and yields the single page the API has for a search."""
     captured: list[Request] = []
-    httpserver.expect_request(_STORE_PATH, method='GET').respond_with_handler(capture(captured, _SEARCH_RESPONSE))
+    httpserver.expect_request(_STORE_PATH, method='GET').respond_with_handler(capture(captured, _FULL_PAGE_RESPONSE))
 
+    # The limit leaves room for a second page, so an iterator that pages a search sends two requests.
     with pytest.warns(DeprecationWarning, match='`search` argument is deprecated') as record:
-        actors = [actor async for actor in async_client.store().iterate(search='web scraper')]
+        actors = [actor async for actor in async_client.store().iterate(search='web scraper', limit=4)]
 
     assert [warning.filename for warning in record] == [__file__]
     assert [actor.id for actor in actors] == ['actor-id-0', 'actor-id-1']
@@ -285,14 +290,14 @@ async def test_iterate_with_search_requests_a_single_page_async(
 def test_iterate_with_sort_by_warns_and_still_pages(httpserver: HTTPServer, sync_client: ApifyClient) -> None:
     """`iterate` warns about the deprecated `sort_by` at the caller's line and pages as it does without it."""
     captured: list[Request] = []
-    httpserver.expect_request(_STORE_PATH, method='GET').respond_with_handler(capture(captured))
+    httpserver.expect_request(_STORE_PATH, method='GET').respond_with_handler(capture(captured, _FULL_PAGE_RESPONSE))
 
     with pytest.warns(DeprecationWarning, match='`sort_by` argument is deprecated') as record:
-        actors = list(sync_client.store().iterate(sort_by='popularity'))
+        actors = list(sync_client.store().iterate(sort_by='popularity', limit=4))
 
     assert [warning.filename for warning in record] == [__file__]
-    assert actors == []
-    assert len(captured) == 1
+    assert len(actors) == 4
+    assert [request.args.get('offset') for request in captured] == ['0', '2']
 
 
 async def test_iterate_with_sort_by_warns_and_still_pages_async(
@@ -300,11 +305,77 @@ async def test_iterate_with_sort_by_warns_and_still_pages_async(
 ) -> None:
     """Async `iterate` warns about the deprecated `sort_by` at the caller's line and pages as it does without it."""
     captured: list[Request] = []
-    httpserver.expect_request(_STORE_PATH, method='GET').respond_with_handler(capture(captured))
+    httpserver.expect_request(_STORE_PATH, method='GET').respond_with_handler(capture(captured, _FULL_PAGE_RESPONSE))
 
     with pytest.warns(DeprecationWarning, match='`sort_by` argument is deprecated') as record:
-        actors = [actor async for actor in async_client.store().iterate(sort_by='popularity')]
+        actors = [actor async for actor in async_client.store().iterate(sort_by='popularity', limit=4)]
 
     assert [warning.filename for warning in record] == [__file__]
+    assert len(actors) == 4
+    assert [request.args.get('offset') for request in captured] == ['0', '2']
+
+
+def test_empty_search_is_not_deprecated(httpserver: HTTPServer, sync_client: ApifyClient) -> None:
+    """`list` and `iterate` don't warn about an empty `search`, which the API answers with the listing."""
+    httpserver.expect_request(_STORE_PATH, method='GET').respond_with_json(_STORE_RESPONSE)
+
+    with warnings.catch_warnings():
+        warnings.simplefilter('error', DeprecationWarning)
+        sync_client.store().list(search='')
+        actors = list(sync_client.store().iterate(search=''))
+
     assert actors == []
-    assert len(captured) == 1
+
+
+async def test_empty_search_is_not_deprecated_async(httpserver: HTTPServer, async_client: ApifyClientAsync) -> None:
+    """Async `list` and `iterate` don't warn about an empty `search`, which the API answers with the listing."""
+    httpserver.expect_request(_STORE_PATH, method='GET').respond_with_json(_STORE_RESPONSE)
+
+    with warnings.catch_warnings():
+        warnings.simplefilter('error', DeprecationWarning)
+        await async_client.store().list(search='')
+        actors = [actor async for actor in async_client.store().iterate(search='')]
+
+    assert actors == []
+
+
+def test_iterate_page_requests_keep_their_log_context(
+    httpserver: HTTPServer, sync_client: ApifyClient, caplog: pytest.LogCaptureFixture
+) -> None:
+    """`iterate` logs every page request as a Store listing, also after another client call between two pages."""
+    httpserver.expect_request(_STORE_PATH, method='GET').respond_with_json(_FULL_PAGE_RESPONSE)
+    iterator = sync_client.store().iterate(limit=4)
+
+    with caplog.at_level(logging.DEBUG, logger=logger_name):
+        next(iterator)
+        sync_client.store().search('web scraper')
+        list(iterator)
+
+    requests = [record for record in caplog.records if record.getMessage() == 'Request successful']
+    client_methods = [record.__dict__['client_method'] for record in requests]
+    assert client_methods == [
+        'StoreCollectionClient.list',
+        'StoreCollectionClient.search',
+        'StoreCollectionClient.list',
+    ]
+
+
+async def test_iterate_page_requests_keep_their_log_context_async(
+    httpserver: HTTPServer, async_client: ApifyClientAsync, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Async `iterate` logs every page request as a Store listing, also after another client call between two pages."""
+    httpserver.expect_request(_STORE_PATH, method='GET').respond_with_json(_FULL_PAGE_RESPONSE)
+    iterator = async_client.store().iterate(limit=4)
+
+    with caplog.at_level(logging.DEBUG, logger=logger_name):
+        await anext(iterator)
+        await async_client.store().search('web scraper')
+        _ = [actor async for actor in iterator]
+
+    requests = [record for record in caplog.records if record.getMessage() == 'Request successful']
+    client_methods = [record.__dict__['client_method'] for record in requests]
+    assert client_methods == [
+        'StoreCollectionClientAsync.list',
+        'StoreCollectionClientAsync.search',
+        'StoreCollectionClientAsync.list',
+    ]

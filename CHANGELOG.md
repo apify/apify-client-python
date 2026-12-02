@@ -4,7 +4,9 @@ All notable changes to this project will be documented in this file.
 
 <!-- git-cliff-unreleased-start -->
 
-## 3.5.2 - **not yet released**
+<!-- git-cliff-unreleased-end -->
+
+## [3.6.0](https://github.com/apify/apify-client-python/releases/tag/v3.6.0) (2026-12-02)
 
 ### 🚀 Features
 
@@ -21,8 +23,6 @@ All notable changes to this project will be documented in this file.
 - Improve redirected log level guess and drain async logs on stop ([#1229](https://github.com/apify/apify-client-python/pull/1229)) ([d10a7d6](https://github.com/apify/apify-client-python/commit/d10a7d6cc10b043900059d9c7d0450785cdf58a4)) by [@pcbeingused33](https://github.com/pcbeingused33), closes [#1180](https://github.com/apify/apify-client-python/issues/1180)
 - Raise `ResponseValidationError` on invalid API responses ([#1265](https://github.com/apify/apify-client-python/pull/1265)) ([ba00eeb](https://github.com/apify/apify-client-python/commit/ba00eeb878e95120ae2a22b9ee52f864bf5887a0)) by [@vdusek](https://github.com/vdusek), closes [#1170](https://github.com/apify/apify-client-python/issues/1170)
 - Correct the Actor input type of `run_input` ([#1271](https://github.com/apify/apify-client-python/pull/1271)) ([87c6875](https://github.com/apify/apify-client-python/commit/87c68750a9bd168ea764b55505c4a16622a7c96a)) by [@vdusek](https://github.com/vdusek)
-
-<!-- git-cliff-unreleased-end -->
 
 ## [3.5.1](https://github.com/apify/apify-client-python/releases/tag/v3.5.1) (2026-11-11)
 

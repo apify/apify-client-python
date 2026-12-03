@@ -473,7 +473,9 @@ class KeyValueStoreClient(ResourceClient):
         This value sets the expiration duration from the time the URL is generated.
         If not provided, the URL will not expire.
 
-        Any other options (like `limit` or `prefix`) will be included as query parameters in the URL.
+        Any other options (like `limit` or `prefix`) will be included as query parameters in the URL. They are not
+        covered by the signature, so they only set the default shape of the response and anyone holding the URL can
+        change or remove them. The URL grants access to the list of all keys in the store until it expires.
 
         Args:
             limit: Number of keys to be returned. Maximum value is 1000.
@@ -917,7 +919,9 @@ class KeyValueStoreClientAsync(ResourceClientAsync):
         This value sets the expiration duration from the time the URL is generated.
         If not provided, the URL will not expire.
 
-        Any other options (like `limit` or `prefix`) will be included as query parameters in the URL.
+        Any other options (like `limit` or `prefix`) will be included as query parameters in the URL. They are not
+        covered by the signature, so they only set the default shape of the response and anyone holding the URL can
+        change or remove them. The URL grants access to the list of all keys in the store until it expires.
 
         Args:
             limit: Number of keys to be returned. Maximum value is 1000.

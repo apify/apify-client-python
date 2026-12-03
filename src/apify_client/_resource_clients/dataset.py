@@ -588,7 +588,9 @@ class DatasetClient(ResourceClient):
         This value sets the expiration duration from the time the URL is generated.
         If not provided, the URL will not expire.
 
-        Any other options (like `limit` or `offset`) will be included as query parameters in the URL.
+        Any other options (like `limit` or `offset`) will be included as query parameters in the URL. They are not
+        covered by the signature, so they only set the default shape of the response and anyone holding the URL can
+        change or remove them. The URL grants read access to all items in the dataset until it expires.
 
         Args:
             item_format: Format of the results, possible values are: json, jsonl, csv, html, xlsx, xml and rss.
@@ -1183,7 +1185,9 @@ class DatasetClientAsync(ResourceClientAsync):
         This value sets the expiration duration from the time the URL is generated.
         If not provided, the URL will not expire.
 
-        Any other options (like `limit` or `offset`) will be included as query parameters in the URL.
+        Any other options (like `limit` or `offset`) will be included as query parameters in the URL. They are not
+        covered by the signature, so they only set the default shape of the response and anyone holding the URL can
+        change or remove them. The URL grants read access to all items in the dataset until it expires.
 
         Args:
             item_format: Format of the results, possible values are: json, jsonl, csv, html, xlsx, xml and rss.

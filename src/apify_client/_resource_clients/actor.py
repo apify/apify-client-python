@@ -24,7 +24,7 @@ from apify_client._models import (
 )
 from apify_client._resource_clients._resource_client import ResourceClient, ResourceClientAsync
 from apify_client._utils.encoding import encode_key_value_store_record_value, encode_webhooks_to_base64
-from apify_client._utils.http import response_to_dict
+from apify_client._utils.http import response_to_dict, validate_response
 from apify_client._utils.server_args import build_actor_standby
 from apify_client._utils.time import to_seconds
 from apify_client._utils.wait_for_resources import (
@@ -57,7 +57,7 @@ if TYPE_CHECKING:
         WebhookCollectionClient,
         WebhookCollectionClientAsync,
     )
-    from apify_client.types import Timeout, WebhooksList
+    from apify_client.types import ActorInput, Timeout, WebhooksList
 
 _PricingInfo = (
     PayPerEventActorPricingInfo
@@ -104,7 +104,7 @@ class ActorClient(ResourceClient):
         result = self._get(timeout=timeout)
         if result is None:
             return None
-        return ActorResponse.model_validate(result).data
+        return validate_response(ActorResponse, result).data
 
     def update(
         self,
@@ -264,7 +264,7 @@ class ActorClient(ResourceClient):
             tagged_builds=tagged_builds,
         )
         result = self._update(timeout=timeout, **actor_fields.model_dump(by_alias=True, exclude_none=True))
-        return ActorResponse.model_validate(result).data
+        return validate_response(ActorResponse, result).data
 
     def delete(self, *, timeout: Timeout = 'short') -> None:
         """Delete the Actor.
@@ -279,7 +279,7 @@ class ActorClient(ResourceClient):
     def start(
         self,
         *,
-        run_input: Any = None,
+        run_input: ActorInput | None = None,
         content_type: str | None = None,
         build: str | None = None,
         max_items: int | None = None,
@@ -298,10 +298,9 @@ class ActorClient(ResourceClient):
         https://docs.apify.com/api/v2#/reference/actors/run-collection/run-actor
 
         Args:
-            run_input: The input to pass to the Actor run. Accepts the same values as
-                `KeyValueStoreClient.set_record`, including an `io.IOBase` stream such as an open file, an iterable
-                of byte chunks, or a streamed `HttpResponse`, which are uploaded in chunks without being held in
-                memory. Streaming is experimental, and its behavior may change in future versions.
+            run_input: The input to pass to the Actor run. See `ActorInput` for the accepted values. A stream, such as
+                an open file, an iterable of byte chunks, or a streamed `HttpResponse`, is uploaded in chunks without
+                being held in memory. Streaming is experimental, and its behavior may change in future versions.
             content_type: The content type of the input.
             build: Specifies the Actor build to run. It can be either a build tag or build number. By default,
                 the run uses the build specified in the default run configuration for the Actor (typically latest).
@@ -368,12 +367,12 @@ class ActorClient(ResourceClient):
         )
 
         result = response_to_dict(response)
-        return RunResponse.model_validate(result).data
+        return validate_response(RunResponse, result).data
 
     def call(
         self,
         *,
-        run_input: Any = None,
+        run_input: ActorInput | None = None,
         content_type: str | None = None,
         build: str | None = None,
         max_items: int | None = None,
@@ -395,10 +394,9 @@ class ActorClient(ResourceClient):
         https://docs.apify.com/api/v2#/reference/actors/run-collection/run-actor
 
         Args:
-            run_input: The input to pass to the Actor run. Accepts the same values as
-                `KeyValueStoreClient.set_record`, including an `io.IOBase` stream such as an open file, an iterable
-                of byte chunks, or a streamed `HttpResponse`, which are uploaded in chunks without being held in
-                memory. Streaming is experimental, and its behavior may change in future versions.
+            run_input: The input to pass to the Actor run. See `ActorInput` for the accepted values. A stream, such as
+                an open file, an iterable of byte chunks, or a streamed `HttpResponse`, is uploaded in chunks without
+                being held in memory. Streaming is experimental, and its behavior may change in future versions.
             content_type: The content type of the input.
             build: Specifies the Actor build to run. It can be either a build tag or build number. By default,
                 the run uses the build specified in the default run configuration for the Actor (typically latest).
@@ -509,7 +507,7 @@ class ActorClient(ResourceClient):
         )
 
         result = response_to_dict(response)
-        return BuildResponse.model_validate(result).data
+        return validate_response(BuildResponse, result).data
 
     def builds(self) -> BuildCollectionClient:
         """Retrieve a client for the builds of this Actor."""
@@ -616,7 +614,7 @@ class ActorClient(ResourceClient):
 
     def validate_input(
         self,
-        run_input: Any = None,
+        run_input: ActorInput | None = None,
         *,
         build: str | None = None,
         content_type: str | None = None,
@@ -626,10 +624,9 @@ class ActorClient(ResourceClient):
         """Validate an input for the Actor that defines an input schema.
 
         Args:
-            run_input: The input to validate. Accepts the same values as `KeyValueStoreClient.set_record`,
-                including an `io.IOBase` stream such as an open file, an iterable of byte chunks, or a streamed
-                `HttpResponse`, which are uploaded in chunks without being held in memory. Streaming is experimental,
-                and its behavior may change in future versions.
+            run_input: The input to validate. See `ActorInput` for the accepted values. A stream, such as an open file,
+                an iterable of byte chunks, or a streamed `HttpResponse`, is uploaded in chunks without being held in
+                memory. Streaming is experimental, and its behavior may change in future versions.
             build: The Actor build to validate the input against. It can be either a build tag or build number. By
                 default, the build specified in the default run configuration for the Actor (typically latest) is used.
             content_type: The content type of the input.
@@ -738,7 +735,7 @@ class ActorClientAsync(ResourceClientAsync):
         result = await self._get(timeout=timeout)
         if result is None:
             return None
-        return ActorResponse.model_validate(result).data
+        return validate_response(ActorResponse, result).data
 
     async def update(
         self,
@@ -898,7 +895,7 @@ class ActorClientAsync(ResourceClientAsync):
             tagged_builds=tagged_builds,
         )
         result = await self._update(timeout=timeout, **actor_fields.model_dump(by_alias=True, exclude_none=True))
-        return ActorResponse.model_validate(result).data
+        return validate_response(ActorResponse, result).data
 
     async def delete(self, *, timeout: Timeout = 'short') -> None:
         """Delete the Actor.
@@ -913,7 +910,7 @@ class ActorClientAsync(ResourceClientAsync):
     async def start(
         self,
         *,
-        run_input: Any = None,
+        run_input: ActorInput | None = None,
         content_type: str | None = None,
         build: str | None = None,
         max_items: int | None = None,
@@ -932,10 +929,9 @@ class ActorClientAsync(ResourceClientAsync):
         https://docs.apify.com/api/v2#/reference/actors/run-collection/run-actor
 
         Args:
-            run_input: The input to pass to the Actor run. Accepts the same values as
-                `KeyValueStoreClientAsync.set_record`, including an `io.IOBase` stream such as an open file, an iterable
-                of byte chunks, or a streamed `HttpResponse`, which are uploaded in chunks without being held in
-                memory. Streaming is experimental, and its behavior may change in future versions.
+            run_input: The input to pass to the Actor run. See `ActorInput` for the accepted values. A stream, such as
+                an open file, an iterable of byte chunks, or a streamed `HttpResponse`, is uploaded in chunks without
+                being held in memory. Streaming is experimental, and its behavior may change in future versions.
             content_type: The content type of the input.
             build: Specifies the Actor build to run. It can be either a build tag or build number. By default,
                 the run uses the build specified in the default run configuration for the Actor (typically latest).
@@ -1002,12 +998,12 @@ class ActorClientAsync(ResourceClientAsync):
         )
 
         result = response_to_dict(response)
-        return RunResponse.model_validate(result).data
+        return validate_response(RunResponse, result).data
 
     async def call(
         self,
         *,
-        run_input: Any = None,
+        run_input: ActorInput | None = None,
         content_type: str | None = None,
         build: str | None = None,
         max_items: int | None = None,
@@ -1029,10 +1025,9 @@ class ActorClientAsync(ResourceClientAsync):
         https://docs.apify.com/api/v2#/reference/actors/run-collection/run-actor
 
         Args:
-            run_input: The input to pass to the Actor run. Accepts the same values as
-                `KeyValueStoreClientAsync.set_record`, including an `io.IOBase` stream such as an open file, an iterable
-                of byte chunks, or a streamed `HttpResponse`, which are uploaded in chunks without being held in
-                memory. Streaming is experimental, and its behavior may change in future versions.
+            run_input: The input to pass to the Actor run. See `ActorInput` for the accepted values. A stream, such as
+                an open file, an iterable of byte chunks, or a streamed `HttpResponse`, is uploaded in chunks without
+                being held in memory. Streaming is experimental, and its behavior may change in future versions.
             content_type: The content type of the input.
             build: Specifies the Actor build to run. It can be either a build tag or build number. By default,
                 the run uses the build specified in the default run configuration for the Actor (typically latest).
@@ -1144,7 +1139,7 @@ class ActorClientAsync(ResourceClientAsync):
         )
 
         result = response_to_dict(response)
-        return BuildResponse.model_validate(result).data
+        return validate_response(BuildResponse, result).data
 
     def builds(self) -> BuildCollectionClientAsync:
         """Retrieve a client for the builds of this Actor."""
@@ -1251,7 +1246,7 @@ class ActorClientAsync(ResourceClientAsync):
 
     async def validate_input(
         self,
-        run_input: Any = None,
+        run_input: ActorInput | None = None,
         *,
         build: str | None = None,
         content_type: str | None = None,
@@ -1261,10 +1256,9 @@ class ActorClientAsync(ResourceClientAsync):
         """Validate an input for the Actor that defines an input schema.
 
         Args:
-            run_input: The input to validate. Accepts the same values as `KeyValueStoreClientAsync.set_record`,
-                including an `io.IOBase` stream such as an open file, an iterable of byte chunks, or a streamed
-                `HttpResponse`, which are uploaded in chunks without being held in memory. Streaming is experimental,
-                and its behavior may change in future versions.
+            run_input: The input to validate. See `ActorInput` for the accepted values. A stream, such as an open file,
+                an iterable of byte chunks, or a streamed `HttpResponse`, is uploaded in chunks without being held in
+                memory. Streaming is experimental, and its behavior may change in future versions.
             build: The Actor build to validate the input against. It can be either a build tag or build number. By
                 default, the build specified in the default run configuration for the Actor (typically latest) is used.
             content_type: The content type of the input.

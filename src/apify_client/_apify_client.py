@@ -464,7 +464,7 @@ class ApifyClient:
         return UserClient(resource_id=user_id, **self._base_kwargs)
 
     def store(self) -> StoreCollectionClient:
-        """Get the sub-client for the Apify Store, allowing to list Actors published in the store."""
+        """Get the sub-client for the Apify Store, allowing to list and search Actors published in the Store."""
         return StoreCollectionClient(**self._base_kwargs)
 
 
@@ -854,5 +854,5 @@ class ApifyClientAsync:
         return UserClientAsync(resource_id=user_id, **self._base_kwargs)
 
     def store(self) -> StoreCollectionClientAsync:
-        """Get the sub-client for the Apify Store, allowing to list Actors published in the store."""
+        """Get the sub-client for the Apify Store, allowing to list and search Actors published in the Store."""
         return StoreCollectionClientAsync(**self._base_kwargs)

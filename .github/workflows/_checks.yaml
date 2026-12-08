@@ -46,7 +46,7 @@ jobs:
       matrix:
         python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
     steps:
-      - uses: apify/actions/python-lint-check@v1.9.0
+      - uses: apify/actions/python-lint-check@v1.11.0
         with:
           python-version: ${{ matrix.python-version }}
 
@@ -57,7 +57,7 @@ jobs:
       matrix:
         python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
     steps:
-      - uses: apify/actions/python-type-check@v1.9.0
+      - uses: apify/actions/python-type-check@v1.11.0
         with:
           python-version: ${{ matrix.python-version }}
 
@@ -98,7 +98,7 @@ jobs:
           check-latest: true
 
       - name: Install pnpm and website dependencies
-        uses: apify/actions/pnpm-install@v1.9.0
+        uses: apify/actions/pnpm-install@v1.11.0
         with:
           working-directory: website
 
@@ -120,7 +120,7 @@ jobs:
           check-latest: true
 
       - name: Install pnpm and website dependencies
-        uses: apify/actions/pnpm-install@v1.9.0
+        uses: apify/actions/pnpm-install@v1.11.0
         with:
           working-directory: website
 
@@ -180,7 +180,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
-      - uses: apify/actions/python-unit-tests@v1.9.0
+      - uses: apify/actions/python-unit-tests@v1.11.0
         with:
           python-version: ${{ matrix.python-version }}
           tests-concurrency: "16"
@@ -267,7 +267,7 @@ jobs:
         run: uv run poe build
 
       - name: Verify built package
-        uses: apify/actions/python-package-check@v1.9.0
+        uses: apify/actions/python-package-check@v1.11.0
         with:
           package_name: apify_client
           dist_dir: dist
@@ -281,4 +281,4 @@ jobs:
     name: Doc check / Docs check
     runs-on: ubuntu-latest
     steps:
-      - uses: apify/actions/python-docs-check@v1.9.0
+      - uses: apify/actions/python-docs-check@v1.11.0

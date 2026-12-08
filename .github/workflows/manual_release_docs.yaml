@@ -75,7 +75,7 @@ jobs:
 
       - name: Wait for checks
         if: ${{ !inputs.skip_checks }}
-        uses: apify/actions/wait-for-checks@v1.9.0
+        uses: apify/actions/wait-for-checks@v1.11.0
         with:
           ref: ${{ steps.sha.outputs.sha }}
           check-regexp: ^Checks
@@ -100,7 +100,7 @@ jobs:
         run: uv run poe install-dev
 
       - name: Install pnpm and website dependencies
-        uses: apify/actions/pnpm-install@v1.9.0
+        uses: apify/actions/pnpm-install@v1.11.0
         with:
           working-directory: website
 
@@ -158,7 +158,7 @@ jobs:
           path: website
 
       - name: Commit the updated package.json and lockfile
-        uses: apify/actions/signed-commit@v1.9.0
+        uses: apify/actions/signed-commit@v1.11.0
         with:
           message: "chore: Automatic docs theme update [skip ci]"
           add: website/package.json website/pnpm-lock.yaml

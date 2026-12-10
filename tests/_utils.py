@@ -296,13 +296,19 @@ async def collect_iterate_until_present(
 parametrized_api_urls = pytest.mark.parametrize(
     ('api_url', 'api_public_url'),
     [
-        ('https://api.apify.com', 'https://api.apify.com'),
-        ('https://api.apify.com', None),
-        ('https://api.apify.com', 'https://custom-public-url.com'),
-        ('https://api.apify.com', 'https://custom-public-url.com/with/custom/path'),
-        ('https://api.apify.com', 'https://custom-public-url.com/with/custom/path/'),
-        ('http://10.0.88.214:8010', 'https://api.apify.com'),
-        ('http://10.0.88.214:8010', None),
+        pytest.param('https://api.apify.com', 'https://api.apify.com', id='public-url-same-as-api-url'),
+        pytest.param('https://api.apify.com', None, id='no-public-url'),
+        pytest.param('https://api.apify.com', 'https://custom-public-url.com', id='custom-public-url'),
+        pytest.param(
+            'https://api.apify.com', 'https://custom-public-url.com/with/custom/path', id='custom-public-url-with-path'
+        ),
+        pytest.param(
+            'https://api.apify.com',
+            'https://custom-public-url.com/with/custom/path/',
+            id='custom-public-url-with-path-trailing-slash',
+        ),
+        pytest.param('http://10.0.88.214:8010', 'https://api.apify.com', id='internal-api-url'),
+        pytest.param('http://10.0.88.214:8010', None, id='internal-api-url-no-public-url'),
     ],
 )
 """Parametrize decorator for testing various API URL and public URL combinations."""

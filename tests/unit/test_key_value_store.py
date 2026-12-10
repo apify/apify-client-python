@@ -97,17 +97,17 @@ async def async_bytes_chunks() -> AsyncIterator[bytes]:
 # The values are built by a factory because streaming consumes them, and each case runs once per compression
 # algorithm and transport. Each case is (value factory, expected content type); every value streams `_BYTES_VALUE`.
 _STREAMED_VALUE_CASES = [
-    pytest.param(lambda: io.BytesIO(_BYTES_VALUE), 'application/octet-stream', id='binary file-like'),
-    pytest.param(lambda: io.StringIO(_TEXT_VALUE), 'text/plain; charset=utf-8', id='text-mode file-like'),
-    pytest.param(DuckTypedReader, 'application/octet-stream', id='duck-typed reader'),
-    pytest.param(bytes_chunks, 'application/octet-stream', id='bytes iterator'),
-    pytest.param(lambda: iter([_TEXT_VALUE[:100], _TEXT_VALUE[100:]]), 'application/octet-stream', id='str iterator'),
+    pytest.param(lambda: io.BytesIO(_BYTES_VALUE), 'application/octet-stream', id='binary-file-like'),
+    pytest.param(lambda: io.StringIO(_TEXT_VALUE), 'text/plain; charset=utf-8', id='text-mode-file-like'),
+    pytest.param(DuckTypedReader, 'application/octet-stream', id='duck-typed-reader'),
+    pytest.param(bytes_chunks, 'application/octet-stream', id='bytes-iterator'),
+    pytest.param(lambda: iter([_TEXT_VALUE[:100], _TEXT_VALUE[100:]]), 'application/octet-stream', id='str-iterator'),
 ]
 
 # Sources only the asynchronous client can consume.
 _ASYNC_STREAMED_VALUE_CASES = [
-    pytest.param(async_bytes_chunks, id='async bytes iterator'),
-    pytest.param(AsyncDuckTypedReader, id='async file-like'),
+    pytest.param(async_bytes_chunks, id='async-bytes-iterator'),
+    pytest.param(AsyncDuckTypedReader, id='async-file-like'),
 ]
 
 # Each case is (content encoding passed to `set_record`, the body the caller hands over already encoded that way).
@@ -115,16 +115,16 @@ _PRE_ENCODED_VALUE_CASES = [
     pytest.param('gzip', gzip.compress(_BYTES_VALUE), id='gzip'),
     pytest.param('br', brotli.compress(_BYTES_VALUE), id='brotli'),
     pytest.param('zstd', zstd.compress(_BYTES_VALUE), id='zstd'),
-    pytest.param('deflate', zlib.compress(_BYTES_VALUE), id='encoding the client has no compressor for'),
-    pytest.param('identity', _BYTES_VALUE, id='identity opt-out'),
+    pytest.param('deflate', zlib.compress(_BYTES_VALUE), id='encoding-without-compressor'),
+    pytest.param('identity', _BYTES_VALUE, id='identity-opt-out'),
 ]
 
 # Values that cannot be carrying the `gzip` encoding the caller declares for them. Built by a factory for the
 # same reason as `_STREAMED_VALUE_CASES`, as the sync and async test each consume their own value.
 _INCOMPRESSIBLE_VALUE_CASES = [
     pytest.param(lambda: _TEXT_VALUE, id='string'),
-    pytest.param(lambda: {'key': 'value'}, id='json-serializable object'),
-    pytest.param(lambda: io.StringIO(_TEXT_VALUE), id='text-mode file-like'),
+    pytest.param(lambda: {'key': 'value'}, id='json-serializable-object'),
+    pytest.param(lambda: io.StringIO(_TEXT_VALUE), id='text-mode-file-like'),
 ]
 
 
@@ -532,13 +532,13 @@ async def test_set_record_streams_pre_encoded_file_like_value_async(
 
 
 GET_RECORD_CASES = [
-    pytest.param('application/json', b'{"a": 1}', {'a': 1}, id='json is parsed'),
-    pytest.param('application/json; charset=utf-8', b'[1, 2]', [1, 2], id='json with parameters is parsed'),
-    pytest.param('application/json-patch+json', b'[{"op": "remove"}]', [{'op': 'remove'}], id='+json is parsed'),
-    pytest.param('application/jsonl', b'{"a":1}\n{"a":2}', '{"a":1}\n{"a":2}', id='jsonl is returned as text'),
-    pytest.param('application/json-seq', b'\x1e{"a":1}\n', '\x1e{"a":1}\n', id='json-seq is returned as text'),
-    pytest.param('APPLICATION/JSONL', b'{"a":1}\n{"a":2}', '{"a":1}\n{"a":2}', id='uppercase jsonl is text'),
-    pytest.param('application/vnd.api+json', b'{"a": 1}', b'{"a": 1}', id='vnd +json is returned as bytes'),
+    pytest.param('application/json', b'{"a": 1}', {'a': 1}, id='json-is-parsed'),
+    pytest.param('application/json; charset=utf-8', b'[1, 2]', [1, 2], id='json-with-parameters-is-parsed'),
+    pytest.param('application/json-patch+json', b'[{"op": "remove"}]', [{'op': 'remove'}], id='json-suffix-is-parsed'),
+    pytest.param('application/jsonl', b'{"a":1}\n{"a":2}', '{"a":1}\n{"a":2}', id='jsonl-is-returned-as-text'),
+    pytest.param('application/json-seq', b'\x1e{"a":1}\n', '\x1e{"a":1}\n', id='json-seq-is-returned-as-text'),
+    pytest.param('APPLICATION/JSONL', b'{"a":1}\n{"a":2}', '{"a":1}\n{"a":2}', id='uppercase-jsonl-is-text'),
+    pytest.param('application/vnd.api+json', b'{"a": 1}', b'{"a": 1}', id='vnd-json-is-returned-as-bytes'),
 ]
 
 

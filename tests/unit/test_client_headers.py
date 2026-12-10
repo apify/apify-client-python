@@ -152,9 +152,9 @@ def test_headers_sync(httpserver: HTTPServer, http_client_class: type[HttpClient
 
 
 user_agent_suffix_cases = [
-    pytest.param(None, '', id='no suffix'),
-    pytest.param('MyTool/1.0', '; MyTool/1.0', id='string suffix'),
-    pytest.param(['SDK/3.0.0', 'Crawlee/1.0.0'], '; SDK/3.0.0; Crawlee/1.0.0', id='list suffix'),
+    pytest.param(None, '', id='no-suffix'),
+    pytest.param('MyTool/1.0', '; MyTool/1.0', id='string-suffix'),
+    pytest.param(['SDK/3.0.0', 'Crawlee/1.0.0'], '; SDK/3.0.0; Crawlee/1.0.0', id='list-suffix'),
 ]
 
 

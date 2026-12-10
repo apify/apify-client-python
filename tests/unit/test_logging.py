@@ -755,13 +755,13 @@ def test_redirect_status_message_sync(
 
 
 LAST_RUN_PARENTS = (
-    pytest.param('actor', 'actors', id='actor last run'),
-    pytest.param('task', 'actor-tasks', id='task last run'),
+    pytest.param('actor', 'actors', id='actor-last-run'),
+    pytest.param('task', 'actor-tasks', id='task-last-run'),
 )
 
 LOGGING_HELPERS = (
-    pytest.param('get_streamed_log', id='streamed log'),
-    pytest.param('get_status_message_watcher', id='status message watcher'),
+    pytest.param('get_streamed_log', id='streamed-log'),
+    pytest.param('get_status_message_watcher', id='status-message-watcher'),
 )
 
 

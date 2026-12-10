@@ -411,57 +411,57 @@ STORAGE_CLIENTS = DATASET_CLIENTS | RQ_CLIENTS | KVS_CLIENTS
 OPTIONS_CLIENTS = COLLECTION_CLIENTS | STORAGE_CLIENTS
 
 TEST_CASES = (
-    _PaginationCase('No options normal', {}, create_items(0, 2500), OPTIONS_CLIENTS),
+    _PaginationCase('no-options-normal', {}, create_items(0, 2500), OPTIONS_CLIENTS),
     # These clients can't iterate over all items if there is more of them than the API limit as they offer no pagination
     # parameters.
-    _PaginationCase('No options limited', {}, create_items(0, 1000), NO_OPTIONS_CLIENTS),
-    _PaginationCase('Limit', {'limit': 1100}, create_items(0, 1100), OPTIONS_CLIENTS),
-    _PaginationCase('Out of range limit', {'limit': 3000}, create_items(0, 2500), OPTIONS_CLIENTS),
+    _PaginationCase('no-options-limited', {}, create_items(0, 1000), NO_OPTIONS_CLIENTS),
+    _PaginationCase('limit', {'limit': 1100}, create_items(0, 1100), OPTIONS_CLIENTS),
+    _PaginationCase('out-of-range-limit', {'limit': 3000}, create_items(0, 2500), OPTIONS_CLIENTS),
     _PaginationCase(
-        'Offset',
+        'offset',
         {'offset': 1000},
         create_items(1000, 2500),
         OPTIONS_CLIENTS - KVS_CLIENTS - RQ_CLIENTS,
     ),
     _PaginationCase(
-        'Offset and limit',
+        'offset-and-limit',
         {'offset': 1000, 'limit': 1100},
         create_items(1000, 2100),
         OPTIONS_CLIENTS - KVS_CLIENTS - RQ_CLIENTS,
     ),
-    _PaginationCase('Out of range offset', {'offset': 3000}, [], OPTIONS_CLIENTS - KVS_CLIENTS - RQ_CLIENTS),
+    _PaginationCase('out-of-range-offset', {'offset': 3000}, [], OPTIONS_CLIENTS - KVS_CLIENTS - RQ_CLIENTS),
     _PaginationCase(
-        'Offset, limit, descending',
+        'offset-limit-descending',
         {'offset': 1000, 'limit': 1100, 'desc': True},
         create_items(1500, 400),
         OPTIONS_CLIENTS - {'StoreCollectionClient'} - KVS_CLIENTS - RQ_CLIENTS,
     ),
     _PaginationCase(
-        'Offset, limit, descending, unnamed',
+        'offset-limit-descending-unnamed',
         {'offset': 50, 'limit': 1100, 'desc': True, 'unnamed': True},
         create_items(2550, 1450),
         {'DatasetCollectionClient', 'KeyValueStoreCollectionClient', 'RequestQueueCollectionClient'},
     ),
     _PaginationCase(
-        'chunk_size',
+        'chunk-size',
         {'chunk_size': 100, 'limit': 250},
         create_items(0, 250),
         OPTIONS_CLIENTS,
     ),
     _PaginationCase(
-        'Offset, limit, chunk_size',
+        'offset-limit-chunk-size',
         {'offset': 1000, 'limit': 250, 'chunk_size': 100},
         create_items(1000, 1250),
         COLLECTION_CLIENTS | DATASET_CLIENTS,
     ),
     _PaginationCase(
-        'Offset, limit, descending, chunk_size',
+        'offset-limit-descending-chunk-size',
         {'offset': 50, 'limit': 1100, 'desc': True, 'chunk_size': 100},
         create_items(2450, 1350),
         DATASET_CLIENTS,
     ),
     _PaginationCase(
-        'Offset, limit, descending, chunk_size, clean',
+        'offset-limit-descending-chunk-size-clean',
         {'limit': 1500, 'chunk_size': 100, 'clean': True},
         # API behavior with `clean=True` is to apply the cleaning after pagination, so we end up with missing items
         # being counted towards the limit and thus fewer total items returned.
@@ -469,49 +469,54 @@ TEST_CASES = (
         DATASET_CLIENTS,
     ),
     _PaginationCase(
-        'Unwind',
+        'unwind',
         {'unwind': ['parts']},
         create_unwound_items(0, 2500),
         DATASET_CLIENTS,
     ),
     _PaginationCase(
-        'Unwind, limit, chunk_size',
+        'unwind-limit-chunk-size',
         # `limit` counts the rows the API scans, matching a single `list_items` call, so `unwind` yields more items.
         {'unwind': ['parts'], 'limit': 150, 'chunk_size': 100},
         create_unwound_items(0, 150),
         DATASET_CLIENTS,
     ),
     _PaginationCase(
-        'Unwind, chunk_size above 1000',
+        'unwind-chunk-size-above-1000',
         {'unwind': ['parts'], 'chunk_size': 2000},
         create_unwound_items(0, 2500),
         DATASET_CLIENTS,
     ),
     _PaginationCase(
-        'Exclusive start key',
+        'exclusive-start-key',
         {'exclusive_start_key': '1000'},
         create_items(1001, 2500),
         KVS_CLIENTS,
     ),
     _PaginationCase(
-        'Exclusive start key and limit',
+        'exclusive-start-key-and-limit',
         {'exclusive_start_key': '1000', 'limit': 500},
         create_items(1001, 1501),
         KVS_CLIENTS,
     ),
     _PaginationCase(
-        'Cursor',
+        'cursor',
         {'cursor': '1000'},
         create_items(1001, 2500),
         RQ_CLIENTS,
     ),
     _PaginationCase(
-        'Cursor and limit',
+        'cursor-and-limit',
         {'cursor': '1000', 'limit': 500},
         create_items(1001, 1501),
         RQ_CLIENTS,
     ),
 )
+
+
+def _kebab_case(name: str) -> str:
+    """Convert a CamelCase client class name to the kebab-case form used in test IDs."""
+    return re.sub(r'(?<!^)(?=[A-Z])', '-', name).lower()
 
 
 def _generate_test_params(client_set: Literal['collection', 'dataset', 'kvs', 'rq']) -> list[ParameterSet]:
@@ -522,7 +527,9 @@ def _generate_test_params(client_set: Literal['collection', 'dataset', 'kvs', 'r
     """
     client_names = _CLIENT_SET_NAMES[client_set]
     return [
-        pytest.param(test_case.inputs, test_case.expected_items, client_name, id=f'{client_name}:{test_case.id}')
+        pytest.param(
+            test_case.inputs, test_case.expected_items, client_name, id=f'{_kebab_case(client_name)}-{test_case.id}'
+        )
         for test_case in TEST_CASES
         for client_name in client_names
         if client_name in test_case.supported_clients
@@ -707,18 +714,18 @@ COLLECTION_CHUNK_SIZE_PARAMS = [
         client_name,
         inputs,
         expected_pages,
-        id=f'{client_name}:{case_id}',
+        id=f'{_kebab_case(client_name)}-{case_id}',
     )
     for case_id, inputs, expected_pages in (
-        ('no chunk_size', {}, [(0, 0), (1000, 0), (2000, 0), (2500, 0)]),
+        ('no-chunk-size', {}, [(0, 0), (1000, 0), (2000, 0), (2500, 0)]),
         (
-            'chunk_size',
+            'chunk-size',
             {'chunk_size': 400},
             [(0, 400), (400, 400), (800, 400), (1200, 400), (1600, 400), (2000, 400), (2400, 400), (2500, 400)],
         ),
-        ('chunk_size and limit', {'chunk_size': 400, 'limit': 1000}, [(0, 400), (400, 400), (800, 200)]),
-        ('chunk_size, limit and offset', {'chunk_size': 400, 'limit': 500, 'offset': 300}, [(300, 400), (700, 100)]),
-        ('chunk_size above limit', {'chunk_size': 400, 'limit': 150, 'offset': 10}, [(10, 150)]),
+        ('chunk-size-and-limit', {'chunk_size': 400, 'limit': 1000}, [(0, 400), (400, 400), (800, 200)]),
+        ('chunk-size-limit-and-offset', {'chunk_size': 400, 'limit': 500, 'offset': 300}, [(300, 400), (700, 100)]),
+        ('chunk-size-above-limit', {'chunk_size': 400, 'limit': 150, 'offset': 10}, [(10, 150)]),
     )
     for client_name in sorted(COLLECTION_CLIENTS)
 ]

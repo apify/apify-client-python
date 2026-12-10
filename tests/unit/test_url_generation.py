@@ -77,13 +77,19 @@ def _get_mocked_kvs_response(signing_key: str | None = None) -> Mock:
 parametrized_api_urls = pytest.mark.parametrize(
     ('api_url', 'api_public_url'),
     [
-        ('https://api.apify.com', 'https://api.apify.com'),
-        ('https://api.apify.com', None),
-        ('https://api.apify.com', 'https://custom-public-url.com'),
-        ('https://api.apify.com', 'https://custom-public-url.com/with/custom/path'),
-        ('https://api.apify.com', 'https://custom-public-url.com/with/custom/path/'),
-        ('http://10.0.88.214:8010', 'https://api.apify.com'),
-        ('http://10.0.88.214:8010', None),
+        pytest.param('https://api.apify.com', 'https://api.apify.com', id='public-url-same-as-api-url'),
+        pytest.param('https://api.apify.com', None, id='no-public-url'),
+        pytest.param('https://api.apify.com', 'https://custom-public-url.com', id='custom-public-url'),
+        pytest.param(
+            'https://api.apify.com', 'https://custom-public-url.com/with/custom/path', id='custom-public-url-with-path'
+        ),
+        pytest.param(
+            'https://api.apify.com',
+            'https://custom-public-url.com/with/custom/path/',
+            id='custom-public-url-with-path-trailing-slash',
+        ),
+        pytest.param('http://10.0.88.214:8010', 'https://api.apify.com', id='internal-api-url'),
+        pytest.param('http://10.0.88.214:8010', None, id='internal-api-url-no-public-url'),
     ],
 )
 
@@ -188,7 +194,10 @@ async def test_dataset_public_url_sends_item_format_async() -> None:
     assert query['format'] == ['csv']
 
 
-@pytest.mark.parametrize('signing_key', [None, 'custom-signing-key'])
+@pytest.mark.parametrize(
+    'signing_key',
+    [pytest.param(None, id='no-signing-key'), pytest.param('custom-signing-key', id='custom-signing-key')],
+)
 @parametrized_api_urls
 def test_kvs_public_url_sync(api_url: str, api_public_url: str | None, signing_key: str | None) -> None:
     """Test public URL generation for key-value stores with sync client."""
@@ -210,7 +219,10 @@ def test_kvs_public_url_sync(api_url: str, api_public_url: str | None, signing_k
         )
 
 
-@pytest.mark.parametrize('signing_key', [None, 'custom-signing-key'])
+@pytest.mark.parametrize(
+    'signing_key',
+    [pytest.param(None, id='no-signing-key'), pytest.param('custom-signing-key', id='custom-signing-key')],
+)
 @parametrized_api_urls
 async def test_kvs_public_url_async(api_url: str, api_public_url: str | None, signing_key: str | None) -> None:
     """Test public URL generation for key-value stores with async client."""
@@ -236,7 +248,10 @@ async def test_kvs_public_url_async(api_url: str, api_public_url: str | None, si
         )
 
 
-@pytest.mark.parametrize('signing_key', [None, 'custom-signing-key'])
+@pytest.mark.parametrize(
+    'signing_key',
+    [pytest.param(None, id='no-signing-key'), pytest.param('custom-signing-key', id='custom-signing-key')],
+)
 @parametrized_api_urls
 def test_kvs_record_public_url_sync(api_url: str, api_public_url: str | None, signing_key: str | None) -> None:
     """Test record public URL generation for key-value stores with sync client."""
@@ -254,7 +269,10 @@ def test_kvs_record_public_url_sync(api_url: str, api_public_url: str | None, si
         )
 
 
-@pytest.mark.parametrize('signing_key', [None, 'custom-signing-key'])
+@pytest.mark.parametrize(
+    'signing_key',
+    [pytest.param(None, id='no-signing-key'), pytest.param('custom-signing-key', id='custom-signing-key')],
+)
 @parametrized_api_urls
 async def test_kvs_record_public_url_async(api_url: str, api_public_url: str | None, signing_key: str | None) -> None:
     """Test record public URL generation for key-value stores with async client."""
@@ -275,13 +293,13 @@ async def test_kvs_record_public_url_async(api_url: str, api_public_url: str | N
 parametrized_versioned_api_urls = pytest.mark.parametrize(
     ('api_url', 'expected_base_url'),
     [
-        pytest.param('https://api.apify.com', 'https://api.apify.com/v2', id='no version'),
-        pytest.param('https://api.apify.com/', 'https://api.apify.com/v2', id='no version, trailing slash'),
-        pytest.param('https://api.apify.com/v2', 'https://api.apify.com/v2', id='with version'),
-        pytest.param('https://api.apify.com/v2/', 'https://api.apify.com/v2', id='with version, trailing slash'),
-        pytest.param('http://10.0.88.214:8010/v2', 'http://10.0.88.214:8010/v2', id='internal url with version'),
-        pytest.param('https://proxy.example.com/apify/v2', 'https://proxy.example.com/apify/v2', id='custom path'),
-        pytest.param('https://v2.example.com', 'https://v2.example.com/v2', id='version only in host'),
+        pytest.param('https://api.apify.com', 'https://api.apify.com/v2', id='no-version'),
+        pytest.param('https://api.apify.com/', 'https://api.apify.com/v2', id='no-version-trailing-slash'),
+        pytest.param('https://api.apify.com/v2', 'https://api.apify.com/v2', id='with-version'),
+        pytest.param('https://api.apify.com/v2/', 'https://api.apify.com/v2', id='with-version-trailing-slash'),
+        pytest.param('http://10.0.88.214:8010/v2', 'http://10.0.88.214:8010/v2', id='internal-url-with-version'),
+        pytest.param('https://proxy.example.com/apify/v2', 'https://proxy.example.com/apify/v2', id='custom-path'),
+        pytest.param('https://v2.example.com', 'https://v2.example.com/v2', id='version-only-in-host'),
     ],
 )
 

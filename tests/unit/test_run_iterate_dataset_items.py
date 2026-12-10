@@ -167,8 +167,8 @@ async def test_iterate_dataset_items_yields_every_row_once_async(
 
 
 CHUNK_SIZES = [
-    pytest.param(10, id='partly filtered pages'),
-    pytest.param(1, id='fully filtered pages'),
+    pytest.param(10, id='partly-filtered-pages'),
+    pytest.param(1, id='fully-filtered-pages'),
 ]
 
 
@@ -176,9 +176,9 @@ CHUNK_SIZES = [
 @pytest.mark.parametrize(
     'shaping',
     [
-        pytest.param({'clean': True}, id='clean drops items'),
-        pytest.param({'skip_empty': True}, id='skip_empty drops items'),
-        pytest.param({'unwind': True}, id='unwind multiplies or drops items'),
+        pytest.param({'clean': True}, id='clean-drops-items'),
+        pytest.param({'skip_empty': True}, id='skip-empty-drops-items'),
+        pytest.param({'unwind': True}, id='unwind-multiplies-or-drops-items'),
     ],
 )
 def test_iterate_dataset_items_with_shaped_items_sync(
@@ -205,9 +205,9 @@ def test_iterate_dataset_items_with_shaped_items_sync(
 @pytest.mark.parametrize(
     'shaping',
     [
-        pytest.param({'clean': True}, id='clean drops items'),
-        pytest.param({'skip_empty': True}, id='skip_empty drops items'),
-        pytest.param({'unwind': True}, id='unwind multiplies or drops items'),
+        pytest.param({'clean': True}, id='clean-drops-items'),
+        pytest.param({'skip_empty': True}, id='skip-empty-drops-items'),
+        pytest.param({'unwind': True}, id='unwind-multiplies-or-drops-items'),
     ],
 )
 async def test_iterate_dataset_items_with_shaped_items_async(
@@ -235,7 +235,7 @@ async def test_iterate_dataset_items_with_shaped_items_async(
     'status',
     [
         pytest.param('ABORTING', id='aborting'),
-        pytest.param('TIMING-OUT', id='timing out'),
+        pytest.param('TIMING-OUT', id='timing-out'),
     ],
 )
 def test_iterate_dataset_items_keeps_polling_until_terminal_sync(
@@ -259,7 +259,7 @@ def test_iterate_dataset_items_keeps_polling_until_terminal_sync(
     'status',
     [
         pytest.param('ABORTING', id='aborting'),
-        pytest.param('TIMING-OUT', id='timing out'),
+        pytest.param('TIMING-OUT', id='timing-out'),
     ],
 )
 async def test_iterate_dataset_items_keeps_polling_until_terminal_async(

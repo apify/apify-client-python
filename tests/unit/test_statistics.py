@@ -25,12 +25,12 @@ class _CustomHttpClientAsync(ImpitHttpClientAsync):
 @pytest.mark.parametrize(
     ('attempts', 'expected_errors'),
     [
-        pytest.param([1], {0: 1}, id='single error'),
-        pytest.param([1, 5], {0: 1, 4: 1}, id='two single errors'),
-        pytest.param([5, 1], {0: 1, 4: 1}, id='two single errors reversed'),
-        pytest.param([3, 5, 1], {0: 1, 2: 1, 4: 1}, id='three single errors'),
-        pytest.param([1, 5, 3], {0: 1, 2: 1, 4: 1}, id='three single errors reordered'),
-        pytest.param([2, 1, 2, 1, 5, 2, 1], {0: 3, 1: 3, 4: 1}, id='multiple errors per attempt'),
+        pytest.param([1], {0: 1}, id='single-error'),
+        pytest.param([1, 5], {0: 1, 4: 1}, id='two-single-errors'),
+        pytest.param([5, 1], {0: 1, 4: 1}, id='two-single-errors-reversed'),
+        pytest.param([3, 5, 1], {0: 1, 2: 1, 4: 1}, id='three-single-errors'),
+        pytest.param([1, 5, 3], {0: 1, 2: 1, 4: 1}, id='three-single-errors-reordered'),
+        pytest.param([2, 1, 2, 1, 5, 2, 1], {0: 3, 1: 3, 4: 1}, id='multiple-errors-per-attempt'),
     ],
 )
 def test_add_rate_limit_error(attempts: list[int], expected_errors: list[int]) -> None:

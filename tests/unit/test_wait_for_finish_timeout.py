@@ -79,7 +79,7 @@ CALL_SITES = [
             response_body=RUN_RESPONSE,
             tier_secs=30,
         ),
-        id='actor start',
+        id='actor-start',
     ),
     pytest.param(
         CallSite(
@@ -89,7 +89,7 @@ CALL_SITES = [
             response_body=BUILD_RESPONSE,
             tier_secs=30,
         ),
-        id='actor build',
+        id='actor-build',
     ),
     pytest.param(
         CallSite(
@@ -99,7 +99,7 @@ CALL_SITES = [
             response_body=BUILD_RESPONSE,
             tier_secs=5,
         ),
-        id='actor default build',
+        id='actor-default-build',
     ),
     pytest.param(
         CallSite(
@@ -109,7 +109,7 @@ CALL_SITES = [
             response_body=RUN_RESPONSE,
             tier_secs=30,
         ),
-        id='task start',
+        id='task-start',
     ),
     pytest.param(
         CallSite(
@@ -119,7 +119,7 @@ CALL_SITES = [
             response_body=RUN_RESPONSE,
             tier_secs=5,
         ),
-        id='run get',
+        id='run-get',
     ),
     pytest.param(
         CallSite(
@@ -129,7 +129,7 @@ CALL_SITES = [
             response_body=BUILD_RESPONSE,
             tier_secs=5,
         ),
-        id='build get',
+        id='build-get',
     ),
 ]
 
@@ -233,14 +233,14 @@ async def test_explicit_timeout_ignores_wait_for_finish(
 @pytest.mark.parametrize(
     ('timeout', 'wait_for_finish', 'expected'),
     [
-        pytest.param('medium', None, 'medium', id='no wait'),
-        pytest.param('medium', timedelta(0), 'medium', id='zero wait'),
-        pytest.param('medium', timedelta(seconds=-5), 'medium', id='negative wait'),
-        pytest.param('medium', timedelta(seconds=20), timedelta(seconds=50), id='medium tier'),
-        pytest.param('short', timedelta(seconds=20), timedelta(seconds=25), id='short tier'),
-        pytest.param('medium', timedelta(seconds=600), timedelta(seconds=90), id='wait above API maximum'),
-        pytest.param('no_timeout', timedelta(seconds=60), 'no_timeout', id='no timeout'),
-        pytest.param(timedelta(seconds=7), timedelta(seconds=60), timedelta(seconds=7), id='explicit timedelta'),
+        pytest.param('medium', None, 'medium', id='no-wait'),
+        pytest.param('medium', timedelta(0), 'medium', id='zero-wait'),
+        pytest.param('medium', timedelta(seconds=-5), 'medium', id='negative-wait'),
+        pytest.param('medium', timedelta(seconds=20), timedelta(seconds=50), id='medium-tier'),
+        pytest.param('short', timedelta(seconds=20), timedelta(seconds=25), id='short-tier'),
+        pytest.param('medium', timedelta(seconds=600), timedelta(seconds=90), id='wait-above-api-maximum'),
+        pytest.param('no_timeout', timedelta(seconds=60), 'no_timeout', id='no-timeout'),
+        pytest.param(timedelta(seconds=7), timedelta(seconds=60), timedelta(seconds=7), id='explicit-timedelta'),
     ],
 )
 def test_timeout_for_wait_for_finish(
@@ -258,8 +258,8 @@ def test_timeout_for_wait_for_finish(
 @pytest.mark.parametrize(
     ('wait_for_finish', 'expected'),
     [
-        pytest.param(timedelta(seconds=45, milliseconds=500), '45', id='rounded down to whole seconds'),
-        pytest.param(None, None, id='omitted by default'),
+        pytest.param(timedelta(seconds=45, milliseconds=500), '45', id='rounded-down-to-whole-seconds'),
+        pytest.param(None, None, id='omitted-by-default'),
     ],
 )
 @pytest.mark.parametrize('call_site', CALL_SITES)

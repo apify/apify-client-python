@@ -24,21 +24,21 @@ _PUBLIC_URL = 'https://public.example.com'
 # value that has to survive untouched. Each case is (raw value, the percent-encoded form it has to arrive as).
 _SEGMENT_CASES = [
     pytest.param('../../actor-runs/VICTIM/abort', '..%2F..%2Factor-runs%2FVICTIM%2Fabort', id='traversal'),
-    pytest.param('foo?injected=1', 'foo%3Finjected%3D1', id='query injection'),
+    pytest.param('foo?injected=1', 'foo%3Finjected%3D1', id='query-injection'),
     pytest.param('foo#frag', 'foo%23frag', id='fragment'),
     pytest.param('a/b', 'a%2Fb', id='slash'),
     pytest.param('a b', 'a%20b', id='space'),
-    pytest.param('INPUT.json', 'INPUT.json', id='ordinary value'),
+    pytest.param('INPUT.json', 'INPUT.json', id='ordinary-value'),
 ]
 
 # The same for resource IDs, which `to_safe_id` first turns into their single-segment form: a `username/name`
 # reference becomes `username~name`, and the tilde must survive the encoding untouched.
 _RESOURCE_ID_CASES = [
     pytest.param('../../actor-runs/VICTIM/abort', '..~..~actor-runs~VICTIM~abort', id='traversal'),
-    pytest.param('foo?injected=1', 'foo%3Finjected%3D1', id='query injection'),
+    pytest.param('foo?injected=1', 'foo%3Finjected%3D1', id='query-injection'),
     pytest.param('foo#frag', 'foo%23frag', id='fragment'),
     pytest.param('a b', 'a%20b', id='space'),
-    pytest.param('username/name', 'username~name', id='username-prefixed ID'),
+    pytest.param('username/name', 'username~name', id='username-prefixed-id'),
 ]
 
 _DEGENERATE_SEGMENTS = [

@@ -123,8 +123,8 @@ def test_brotli_compressor_round_trips_at_quality(quality: int) -> None:
 @pytest.mark.parametrize(
     'quality',
     [
-        pytest.param(0, id='below minimum'),
-        pytest.param(10, id='above maximum'),
+        pytest.param(0, id='below-minimum'),
+        pytest.param(10, id='above-maximum'),
         pytest.param(-1, id='negative'),
     ],
 )
@@ -138,7 +138,7 @@ def test_gzip_compressor_rejects_out_of_range_quality(quality: int) -> None:
     'quality',
     [
         pytest.param(-1, id='negative'),
-        pytest.param(12, id='above maximum'),
+        pytest.param(12, id='above-maximum'),
     ],
 )
 def test_brotli_compressor_rejects_out_of_range_quality(quality: int) -> None:
@@ -150,8 +150,8 @@ def test_brotli_compressor_rejects_out_of_range_quality(quality: int) -> None:
 @pytest.mark.parametrize(
     'quality',
     [
-        pytest.param(0, id='below minimum'),
-        pytest.param(20, id='above maximum'),
+        pytest.param(0, id='below-minimum'),
+        pytest.param(20, id='above-maximum'),
         pytest.param(-1, id='negative'),
     ],
 )
@@ -226,8 +226,8 @@ def test_resolve_compressor_brotli_raises_clear_error_when_extra_missing() -> No
 @pytest.mark.parametrize(
     'error',
     [
-        pytest.param(ModuleNotFoundError, id='extension missing'),
-        pytest.param(ImportError, id='extension fails to load'),
+        pytest.param(ModuleNotFoundError, id='extension-missing'),
+        pytest.param(ImportError, id='extension-fails-to-load'),
     ],
 )
 def test_brotli_import_hook_raises_clear_error_when_brotli_fails_to_load(error: type[ImportError]) -> None:
@@ -244,8 +244,8 @@ def test_brotli_import_hook_raises_clear_error_when_brotli_fails_to_load(error: 
 @pytest.mark.parametrize(
     'missing_module',
     [
-        pytest.param('backports', id='no backports package'),
-        pytest.param('backports.zstd', id='other backports packages only'),
+        pytest.param('backports', id='no-backports-package'),
+        pytest.param('backports.zstd', id='other-backports-packages-only'),
     ],
 )
 def test_zstd_import_hook_raises_clear_error_when_extra_missing(missing_module: str) -> None:
@@ -288,8 +288,8 @@ def test_zstd_import_hook_raises_clear_error_when_backport_submodule_is_missing(
 @pytest.mark.parametrize(
     'error',
     [
-        pytest.param(ModuleNotFoundError, id='module missing'),
-        pytest.param(ImportError, id='module fails to load'),
+        pytest.param(ModuleNotFoundError, id='module-missing'),
+        pytest.param(ImportError, id='module-fails-to-load'),
     ],
 )
 def test_zstd_import_hook_raises_clear_error_when_python_lacks_zstd(error: type[ImportError]) -> None:

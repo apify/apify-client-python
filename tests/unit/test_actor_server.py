@@ -233,7 +233,7 @@ def test_get_url_without_server_mode_raises(httpserver: HTTPServer, sync_client:
     [
         pytest.param('//evil.example/steal', id='protocol-relative'),
         pytest.param('@evil.example/steal', id='userinfo'),
-        pytest.param('https://evil.example/steal', id='absolute url'),
+        pytest.param('https://evil.example/steal', id='absolute-url'),
     ],
 )
 def test_request_path_stays_on_server_host(httpserver: HTTPServer, sync_client: ApifyClient, path: str) -> None:
@@ -291,8 +291,8 @@ async def test_request_sends_body_uncompressed_async(httpserver: HTTPServer, asy
 @pytest.mark.parametrize(
     'compression',
     [
-        pytest.param('gzip', id='algorithm name'),
-        pytest.param(GzipHttpCompressor(quality=1), id='compressor instance'),
+        pytest.param('gzip', id='algorithm-name'),
+        pytest.param(GzipHttpCompressor(quality=1), id='compressor-instance'),
     ],
 )
 def test_request_compresses_body_when_asked(
@@ -477,7 +477,7 @@ def retrying_client(httpserver: HTTPServer, max_retries: int) -> ApifyClient:
     return ApifyClient(token='test', api_url=api_url, max_retries=max_retries, min_delay_between_retries=timedelta(0))
 
 
-@pytest.mark.parametrize('status', [pytest.param(429, id='rate limit'), pytest.param(503, id='service unavailable')])
+@pytest.mark.parametrize('status', [pytest.param(429, id='rate-limit'), pytest.param(503, id='service-unavailable')])
 def test_request_retries_platform_statuses(httpserver: HTTPServer, status: int) -> None:
     """A rate-limit or Service Unavailable response is retried."""
     expect_flaky_server(httpserver, [status, status])
@@ -601,8 +601,8 @@ def expect_server_actor_with_build(
 @pytest.mark.parametrize(
     ('server_build', 'build_id'),
     [
-        pytest.param(None, 'latest_build_id', id='no build set uses latest'),
-        pytest.param('beta', 'beta_build_id', id='build tag'),
+        pytest.param(None, 'latest_build_id', id='no-build-set-uses-latest'),
+        pytest.param('beta', 'beta_build_id', id='build-tag'),
     ],
 )
 def test_get_openapi_spec_from_tagged_build(
@@ -694,8 +694,8 @@ async def test_get_openapi_spec_from_build_number_async(httpserver: HTTPServer, 
 @pytest.mark.parametrize(
     'actor_definition',
     [
-        pytest.param({'name': 'test-actor'}, id='no web server schema'),
-        pytest.param(None, id='no actor definition'),
+        pytest.param({'name': 'test-actor'}, id='no-web-server-schema'),
+        pytest.param(None, id='no-actor-definition'),
     ],
 )
 def test_get_openapi_spec_without_schema_returns_none(

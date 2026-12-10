@@ -27,6 +27,7 @@ workflows:
         - 'actions/upload-artifact@v7.0.2'
         - 'actions/upload-pages-artifact@v5.0.0'
         - 'apify/actions@v1.11.0'
+        - 'apify/actions@v1.14.0'
         - 'astral-sh/setup-uv@v10.4.2'
     '.github/workflows/manual_release_stable.yaml':
         - 'apify/actions@v1.11.0'
@@ -199,6 +200,21 @@ dependencies:
             - 'codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5'
             - 'crate-ci/typos@512fc24f32f44ab01972217aaaf3dc86ec234d53'
             - 'damianreeves/write-file-action@6929a9a6d1807689191dcc8bbe62b54d70a32b42'
+            - 'pierotofy/set-swap-space@49819abfb41bd9b44fb781159c033dba90353a7c'
+            - 'pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413'
+    'apify/actions@v1.14.0':
+        ref: 'v1.14.0'
+        commit: 'sha1-80ebbbcc97ebc7387196b95bdf552529ada20033'
+        owner_id: 24586296
+        repo_id: 1238646352
+        uses:
+            - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
+            - 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262'
+            - 'actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803'
+            - 'actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd'
+            - 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'
+            - 'amannn/action-semantic-pull-request@48f256284bd46cdaab1048c3721360e808335d50'
+            - 'crate-ci/typos@512fc24f32f44ab01972217aaaf3dc86ec234d53'
             - 'pierotofy/set-swap-space@49819abfb41bd9b44fb781159c033dba90353a7c'
             - 'pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413'
     'astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b':

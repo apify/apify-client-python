@@ -86,7 +86,15 @@ async def test_store_list_pagination(client: ApifyClient | ApifyClientAsync) -> 
         assert page1.items[0].id != page2.items[0].id
 
 
-@pytest.mark.parametrize('pricing_model', ['FREE', 'FLAT_PRICE_PER_MONTH', 'PRICE_PER_DATASET_ITEM', 'PAY_PER_EVENT'])
+@pytest.mark.parametrize(
+    'pricing_model',
+    [
+        pytest.param('FREE', id='free'),
+        pytest.param('FLAT_PRICE_PER_MONTH', id='flat-price-per-month'),
+        pytest.param('PRICE_PER_DATASET_ITEM', id='price-per-dataset-item'),
+        pytest.param('PAY_PER_EVENT', id='pay-per-event'),
+    ],
+)
 async def test_store_list_filter_by_pricing_model(client: ApifyClient | ApifyClientAsync, pricing_model: str) -> None:
     """Test listing Store Actors filtered by each supported pricing model.
 

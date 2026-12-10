@@ -209,7 +209,7 @@ def http_client_classes(request: pytest.FixtureRequest) -> HttpClientClasses:
     return classes
 
 
-@pytest.fixture(params=['sync', 'async'])
+@pytest.fixture(params=[pytest.param('sync', id='sync'), pytest.param('async', id='async')])
 def client_type(request: pytest.FixtureRequest) -> ClientType:
     """Parametrize tests to run with both sync and async clients."""
     return request.param

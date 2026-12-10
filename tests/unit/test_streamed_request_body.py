@@ -139,16 +139,16 @@ class Model(BaseModel):
 @pytest.mark.parametrize(
     'value',
     [
-        pytest.param(io.BytesIO(b'data'), id='binary file-like'),
-        pytest.param(io.StringIO('data'), id='text-mode file-like'),
-        pytest.param(Reader(b'data'), id='duck-typed reader'),
-        pytest.param(AsyncReader(b'data'), id='async reader'),
+        pytest.param(io.BytesIO(b'data'), id='binary-file-like'),
+        pytest.param(io.StringIO('data'), id='text-mode-file-like'),
+        pytest.param(Reader(b'data'), id='duck-typed-reader'),
+        pytest.param(AsyncReader(b'data'), id='async-reader'),
         pytest.param(iter([b'data']), id='iterator'),
         pytest.param(bytes_chunks(), id='generator'),
-        pytest.param(async_bytes_chunks(), id='async generator'),
-        pytest.param(ChunkIterable([b'data']), id='__iter__-only iterable'),
-        pytest.param(AsyncChunkIterable([b'data']), id='__aiter__-only async iterable'),
-        pytest.param(FakeStreamedResponse([b'data']), id='streamed response'),
+        pytest.param(async_bytes_chunks(), id='async-generator'),
+        pytest.param(ChunkIterable([b'data']), id='iter-only-iterable'),
+        pytest.param(AsyncChunkIterable([b'data']), id='aiter-only-async-iterable'),
+        pytest.param(FakeStreamedResponse([b'data']), id='streamed-response'),
     ],
 )
 def test_is_streamable(value: Any) -> None:
@@ -163,18 +163,18 @@ def test_is_streamable(value: Any) -> None:
         pytest.param(bytearray(b'data'), id='bytearray'),
         pytest.param('data', id='str'),
         pytest.param(memoryview(b'data'), id='memoryview'),
-        pytest.param([b'data'], id='list of chunks'),
-        pytest.param((b'data',), id='tuple of chunks'),
+        pytest.param([b'data'], id='list-of-chunks'),
+        pytest.param((b'data',), id='tuple-of-chunks'),
         pytest.param({b'data'}, id='set'),
         pytest.param(frozenset({b'data'}), id='frozenset'),
         pytest.param(collections.deque([b'data']), id='deque'),
         pytest.param(range(3), id='range'),
         pytest.param({'key': 'value'}, id='dict'),
-        pytest.param({'key': 'value'}.keys(), id='dict keys view'),
-        pytest.param({'key': 'value'}.values(), id='dict values view'),
-        pytest.param({'key': 'value'}.items(), id='dict items view'),
-        pytest.param(Model(), id='pydantic model'),
-        pytest.param(bytes_chunks, id='generator function left uncalled'),
+        pytest.param({'key': 'value'}.keys(), id='dict-keys-view'),
+        pytest.param({'key': 'value'}.values(), id='dict-values-view'),
+        pytest.param({'key': 'value'}.items(), id='dict-items-view'),
+        pytest.param(Model(), id='pydantic-model'),
+        pytest.param(bytes_chunks, id='uncalled-generator-function'),
         pytest.param(None, id='none'),
         pytest.param(42, id='int'),
     ],
@@ -251,9 +251,9 @@ def test_default_chunk_size_is_the_constant() -> None:
 @pytest.mark.parametrize(
     ('source', 'expected'),
     [
-        pytest.param(io.StringIO('h\u00e9llo'), b'h\xc3\xa9llo', id='text-mode file-like'),
-        pytest.param(iter(['h\u00e9', 'llo']), b'h\xc3\xa9llo', id='str iterator'),
-        pytest.param(iter([bytearray(b'he'), memoryview(b'llo')]), b'hello', id='bytes-like chunks'),
+        pytest.param(io.StringIO('h\u00e9llo'), b'h\xc3\xa9llo', id='text-mode-file-like'),
+        pytest.param(iter(['h\u00e9', 'llo']), b'h\xc3\xa9llo', id='str-iterator'),
+        pytest.param(iter([bytearray(b'he'), memoryview(b'llo')]), b'hello', id='bytes-like-chunks'),
     ],
 )
 def test_chunks_are_normalized_to_bytes(source: Any, expected: bytes) -> None:
@@ -337,14 +337,14 @@ class NonSeekableBytesIO(io.BytesIO):
 @pytest.mark.parametrize(
     'source',
     [
-        pytest.param(NonSeekableBytesIO(b'data'), id='non-seekable file-like'),
-        pytest.param(Reader(b'data'), id='reader outside io.IOBase'),
-        pytest.param(AsyncReader(b'data'), id='async reader'),
+        pytest.param(NonSeekableBytesIO(b'data'), id='non-seekable-file-like'),
+        pytest.param(Reader(b'data'), id='reader-outside-iobase'),
+        pytest.param(AsyncReader(b'data'), id='async-reader'),
         pytest.param(iter([b'data']), id='iterator'),
-        pytest.param(async_bytes_chunks(), id='async iterator'),
-        pytest.param(ChunkIterable([b'data']), id='__iter__-only iterable'),
-        pytest.param(AsyncChunkIterable([b'data']), id='__aiter__-only async iterable'),
-        pytest.param(FakeStreamedResponse([b'data']), id='streamed response'),
+        pytest.param(async_bytes_chunks(), id='async-iterator'),
+        pytest.param(ChunkIterable([b'data']), id='iter-only-iterable'),
+        pytest.param(AsyncChunkIterable([b'data']), id='aiter-only-async-iterable'),
+        pytest.param(FakeStreamedResponse([b'data']), id='streamed-response'),
     ],
 )
 def test_is_not_rewindable(source: Any) -> None:
@@ -359,9 +359,9 @@ def test_is_not_rewindable(source: Any) -> None:
 @pytest.mark.parametrize(
     'source',
     [
-        pytest.param(AsyncReader(b'data'), id='async reader'),
-        pytest.param(async_bytes_chunks(), id='async iterator'),
-        pytest.param(AsyncChunkIterable([b'data']), id='__aiter__-only async iterable'),
+        pytest.param(AsyncReader(b'data'), id='async-reader'),
+        pytest.param(async_bytes_chunks(), id='async-iterator'),
+        pytest.param(AsyncChunkIterable([b'data']), id='aiter-only-async-iterable'),
     ],
 )
 def test_async_source_cannot_be_iterated_synchronously(source: Any) -> None:
@@ -376,12 +376,12 @@ def test_async_source_cannot_be_iterated_synchronously(source: Any) -> None:
 @pytest.mark.parametrize(
     'source',
     [
-        pytest.param(io.BytesIO(b'data'), id='binary file-like'),
-        pytest.param(Reader(b'data'), id='duck-typed reader'),
+        pytest.param(io.BytesIO(b'data'), id='binary-file-like'),
+        pytest.param(Reader(b'data'), id='duck-typed-reader'),
         pytest.param(iter([b'data']), id='iterator'),
-        pytest.param(ChunkIterable([b'data']), id='__iter__-only iterable'),
-        pytest.param(BothChunkIterable([b'data']), id='iterable with both __iter__ and __aiter__'),
-        pytest.param(FakeStreamedResponse([b'data']), id='streamed response'),
+        pytest.param(ChunkIterable([b'data']), id='iter-only-iterable'),
+        pytest.param(BothChunkIterable([b'data']), id='iterable-with-iter-and-aiter'),
+        pytest.param(FakeStreamedResponse([b'data']), id='streamed-response'),
     ],
 )
 def test_sync_source_is_not_async(source: Any) -> None:
@@ -392,16 +392,16 @@ def test_sync_source_is_not_async(source: Any) -> None:
 @pytest.mark.parametrize(
     ('source', 'expected'),
     [
-        pytest.param(io.BytesIO(b'x' * 10), [b'xxxx', b'xxxx', b'xx'], id='binary file-like'),
-        pytest.param(io.StringIO('h\u00e9llo'), [b'h\xc3\xa9ll', b'o'], id='text-mode file-like'),
-        pytest.param(Reader(b'x' * 10), [b'x' * 10], id='duck-typed reader'),
-        pytest.param(AsyncReader(b'x' * 10), [b'x' * 10], id='async reader'),
+        pytest.param(io.BytesIO(b'x' * 10), [b'xxxx', b'xxxx', b'xx'], id='binary-file-like'),
+        pytest.param(io.StringIO('h\u00e9llo'), [b'h\xc3\xa9ll', b'o'], id='text-mode-file-like'),
+        pytest.param(Reader(b'x' * 10), [b'x' * 10], id='duck-typed-reader'),
+        pytest.param(AsyncReader(b'x' * 10), [b'x' * 10], id='async-reader'),
         pytest.param(bytes_chunks(), [b'abc', b'def'], id='generator'),
-        pytest.param(async_bytes_chunks(), [b'abc', b'def'], id='async generator'),
-        pytest.param(ChunkIterable([b'abc', b'', b'def']), [b'abc', b'def'], id='__iter__-only iterable'),
-        pytest.param(AsyncChunkIterable([b'abc', b'', b'def']), [b'abc', b'def'], id='__aiter__-only async iterable'),
-        pytest.param(FakeStreamedResponse([b'abc', b'def']), [b'abc', b'def'], id='streamed response'),
-        pytest.param(SyncOnlyStreamedResponse([b'abc', b'def']), [b'abc', b'def'], id='sync-only response'),
+        pytest.param(async_bytes_chunks(), [b'abc', b'def'], id='async-generator'),
+        pytest.param(ChunkIterable([b'abc', b'', b'def']), [b'abc', b'def'], id='iter-only-iterable'),
+        pytest.param(AsyncChunkIterable([b'abc', b'', b'def']), [b'abc', b'def'], id='aiter-only-async-iterable'),
+        pytest.param(FakeStreamedResponse([b'abc', b'def']), [b'abc', b'def'], id='streamed-response'),
+        pytest.param(SyncOnlyStreamedResponse([b'abc', b'def']), [b'abc', b'def'], id='sync-only-response'),
     ],
 )
 async def test_aiter_bytes_handles_every_source_kind(source: Any, expected: list[bytes]) -> None:

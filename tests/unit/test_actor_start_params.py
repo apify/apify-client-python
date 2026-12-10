@@ -181,7 +181,15 @@ async def test_actor_start_timeout_not_passed_when_none_async(httpserver: HTTPSe
     assert 'timeout_secs' not in request.args, "Unexpected 'timeout_secs' query parameter"
 
 
-@pytest.mark.parametrize('timeout_value', [60, 300, 3600, 86400])
+@pytest.mark.parametrize(
+    'timeout_value',
+    [
+        pytest.param(60, id='1-minute'),
+        pytest.param(300, id='5-minutes'),
+        pytest.param(3600, id='1-hour'),
+        pytest.param(86400, id='1-day'),
+    ],
+)
 def test_actor_start_various_timeout_values_sync(httpserver: HTTPServer, timeout_value: int) -> None:
     """Test that various timeout values are correctly passed in sync start()."""
     captured_requests: list[Request] = []
@@ -208,7 +216,15 @@ def test_actor_start_various_timeout_values_sync(httpserver: HTTPServer, timeout
     assert captured_requests[0].args['timeout'] == str(timeout_value)
 
 
-@pytest.mark.parametrize('timeout_value', [60, 300, 3600, 86400])
+@pytest.mark.parametrize(
+    'timeout_value',
+    [
+        pytest.param(60, id='1-minute'),
+        pytest.param(300, id='5-minutes'),
+        pytest.param(3600, id='1-hour'),
+        pytest.param(86400, id='1-day'),
+    ],
+)
 async def test_actor_start_various_timeout_values_async(httpserver: HTTPServer, timeout_value: int) -> None:
     """Test that various timeout values are correctly passed in async start()."""
     captured_requests: list[Request] = []

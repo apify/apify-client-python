@@ -218,13 +218,13 @@ def test_base_http_client_initialization() -> None:
 @pytest.mark.parametrize(
     'client_class',
     [
-        pytest.param(ApifyClient, id='ApifyClient'),
-        pytest.param(ApifyClientAsync, id='ApifyClientAsync'),
-        pytest.param(ConcreteHttpClient, id='custom HttpClient'),
-        pytest.param(ImpitHttpClient, id='ImpitHttpClient'),
-        pytest.param(ImpitHttpClientAsync, id='ImpitHttpClientAsync'),
-        pytest.param(Httpx2HttpClient, id='Httpx2HttpClient'),
-        pytest.param(Httpx2HttpClientAsync, id='Httpx2HttpClientAsync'),
+        pytest.param(ApifyClient, id='apify-client'),
+        pytest.param(ApifyClientAsync, id='apify-client-async'),
+        pytest.param(ConcreteHttpClient, id='custom-http-client'),
+        pytest.param(ImpitHttpClient, id='impit-http-client'),
+        pytest.param(ImpitHttpClientAsync, id='impit-http-client-async'),
+        pytest.param(Httpx2HttpClient, id='httpx2-http-client'),
+        pytest.param(Httpx2HttpClientAsync, id='httpx2-http-client-async'),
     ],
 )
 def test_negative_max_retries_is_rejected_at_construction(client_class: Callable[..., object]) -> None:
@@ -369,14 +369,14 @@ def test_parse_params_mixed() -> None:
     [
         # Impit wraps a failure its internal HTTP library did not classify in a bare `HTTPError`, so even the
         # generic base class is transient.
-        pytest.param(impit.HTTPError('unclassified failure'), id='bare HTTPError'),
-        pytest.param(impit.TimeoutException('timeout'), id='TimeoutException'),
-        pytest.param(impit.NetworkError('network error'), id='NetworkError'),
-        pytest.param(impit.RemoteProtocolError('remote protocol error'), id='RemoteProtocolError'),
-        pytest.param(impit.DecodingError('decoding error'), id='DecodingError'),
+        pytest.param(impit.HTTPError('unclassified failure'), id='bare-http-error'),
+        pytest.param(impit.TimeoutException('timeout'), id='timeout-exception'),
+        pytest.param(impit.NetworkError('network error'), id='network-error'),
+        pytest.param(impit.RemoteProtocolError('remote protocol error'), id='remote-protocol-error'),
+        pytest.param(impit.DecodingError('decoding error'), id='decoding-error'),
         # One `ProxyError` covers both a proxy rejecting the CONNECT tunnel and a 407, so a transient case cannot
         # be told from a permanent one - retrying is the safer default.
-        pytest.param(impit.ProxyError('proxy error'), id='ProxyError'),
+        pytest.param(impit.ProxyError('proxy error'), id='proxy-error'),
     ],
 )
 def test_is_retryable_transport_error(exc: Exception) -> None:
@@ -388,17 +388,17 @@ def test_is_retryable_transport_error(exc: Exception) -> None:
 @pytest.mark.parametrize(
     'exc',
     [
-        pytest.param(impit.LocalProtocolError('invalid header value'), id='LocalProtocolError'),
-        pytest.param(impit.UnsupportedProtocol('unsupported scheme'), id='UnsupportedProtocol'),
-        pytest.param(impit.TooManyRedirects('too many redirects'), id='TooManyRedirects'),
-        pytest.param(impit.HTTPStatusError('status error'), id='HTTPStatusError'),
+        pytest.param(impit.LocalProtocolError('invalid header value'), id='local-protocol-error'),
+        pytest.param(impit.UnsupportedProtocol('unsupported scheme'), id='unsupported-protocol'),
+        pytest.param(impit.TooManyRedirects('too many redirects'), id='too-many-redirects'),
+        pytest.param(impit.HTTPStatusError('status error'), id='http-status-error'),
         # Impit reports a bad URL outside the `impit.HTTPError` tree entirely.
-        pytest.param(impit.InvalidURL('unsupported scheme'), id='InvalidURL'),
+        pytest.param(impit.InvalidURL('unsupported scheme'), id='invalid-url'),
         # `InvalidResponseBodyError` is raised by a resource client once `call` has returned, never in the retry loop.
-        pytest.param(InvalidResponseBodyError(Mock()), id='InvalidResponseBodyError'),
-        pytest.param(ValueError('value error'), id='ValueError'),
-        pytest.param(RuntimeError('runtime error'), id='RuntimeError'),
-        pytest.param(Exception('generic exception'), id='Exception'),
+        pytest.param(InvalidResponseBodyError(Mock()), id='invalid-response-body-error'),
+        pytest.param(ValueError('value error'), id='value-error'),
+        pytest.param(RuntimeError('runtime error'), id='runtime-error'),
+        pytest.param(Exception('generic exception'), id='exception'),
     ],
 )
 def test_is_not_retryable_transport_error(exc: Exception) -> None:
@@ -428,14 +428,14 @@ async def test_async_http_client_classifies_timeout_errors() -> None:
     [
         # Even the generic base class is transient: HTTPX2 subclasses it for every failure mode, so an
         # unclassified failure is safer to retry.
-        pytest.param(httpx2.HTTPError('unclassified failure'), id='bare HTTPError'),
-        pytest.param(httpx2.TimeoutException('timeout'), id='TimeoutException'),
-        pytest.param(httpx2.NetworkError('network error'), id='NetworkError'),
-        pytest.param(httpx2.RemoteProtocolError('remote protocol error'), id='RemoteProtocolError'),
-        pytest.param(httpx2.DecodingError('decoding error'), id='DecodingError'),
+        pytest.param(httpx2.HTTPError('unclassified failure'), id='bare-http-error'),
+        pytest.param(httpx2.TimeoutException('timeout'), id='timeout-exception'),
+        pytest.param(httpx2.NetworkError('network error'), id='network-error'),
+        pytest.param(httpx2.RemoteProtocolError('remote protocol error'), id='remote-protocol-error'),
+        pytest.param(httpx2.DecodingError('decoding error'), id='decoding-error'),
         # One `ProxyError` covers both a proxy rejecting the CONNECT tunnel and a 407, so a transient case cannot
         # be told from a permanent one - retrying is the safer default.
-        pytest.param(httpx2.ProxyError('proxy error'), id='ProxyError'),
+        pytest.param(httpx2.ProxyError('proxy error'), id='proxy-error'),
     ],
 )
 def test_httpx2_is_retryable_transport_error(exc: Exception) -> None:
@@ -447,22 +447,22 @@ def test_httpx2_is_retryable_transport_error(exc: Exception) -> None:
 @pytest.mark.parametrize(
     'exc',
     [
-        pytest.param(httpx2.LocalProtocolError('invalid header value'), id='LocalProtocolError'),
-        pytest.param(httpx2.UnsupportedProtocol('unsupported scheme'), id='UnsupportedProtocol'),
-        pytest.param(httpx2.TooManyRedirects('too many redirects'), id='TooManyRedirects'),
+        pytest.param(httpx2.LocalProtocolError('invalid header value'), id='local-protocol-error'),
+        pytest.param(httpx2.UnsupportedProtocol('unsupported scheme'), id='unsupported-protocol'),
+        pytest.param(httpx2.TooManyRedirects('too many redirects'), id='too-many-redirects'),
         pytest.param(
             httpx2.HTTPStatusError(
                 'status error',
                 request=httpx2.Request('GET', 'https://example.com'),
                 response=httpx2.Response(500),
             ),
-            id='HTTPStatusError',
+            id='http-status-error',
         ),
         # HTTPX2 reports a bad URL outside the `httpx2.HTTPError` tree entirely.
-        pytest.param(httpx2.InvalidURL('unsupported scheme'), id='InvalidURL'),
-        pytest.param(ValueError('value error'), id='ValueError'),
-        pytest.param(RuntimeError('runtime error'), id='RuntimeError'),
-        pytest.param(Exception('generic exception'), id='Exception'),
+        pytest.param(httpx2.InvalidURL('unsupported scheme'), id='invalid-url'),
+        pytest.param(ValueError('value error'), id='value-error'),
+        pytest.param(RuntimeError('runtime error'), id='runtime-error'),
+        pytest.param(Exception('generic exception'), id='exception'),
     ],
 )
 def test_httpx2_is_not_retryable_transport_error(exc: Exception) -> None:
@@ -795,11 +795,11 @@ def test_prepare_request_call_with_json() -> None:
 @pytest.mark.parametrize(
     ('json_body', 'expected'),
     [
-        pytest.param({}, b'{}', id='empty dict'),
-        pytest.param([], b'[]', id='empty list'),
+        pytest.param({}, b'{}', id='empty-dict'),
+        pytest.param([], b'[]', id='empty-list'),
         pytest.param(0, b'0', id='zero'),
         pytest.param(False, b'false', id='false'),
-        pytest.param('', b'""', id='empty string'),
+        pytest.param('', b'""', id='empty-string'),
     ],
 )
 def test_prepare_request_call_with_falsy_json(json_body: JsonSerializable, expected: bytes) -> None:
@@ -833,9 +833,9 @@ def test_prepare_request_call_with_data(data: str | bytes | bytearray) -> None:
 @pytest.mark.parametrize(
     'body_size',
     [
-        pytest.param(MIN_COMPRESSION_SIZE, id='at threshold'),
-        pytest.param(MIN_COMPRESSION_SIZE + 1, id='above threshold'),
-        pytest.param(MIN_COMPRESSION_SIZE * 16, id='well above threshold'),
+        pytest.param(MIN_COMPRESSION_SIZE, id='at-threshold'),
+        pytest.param(MIN_COMPRESSION_SIZE + 1, id='above-threshold'),
+        pytest.param(MIN_COMPRESSION_SIZE * 16, id='well-above-threshold'),
     ],
 )
 def test_prepare_request_call_compresses_body_at_or_above_threshold(
@@ -857,8 +857,8 @@ def test_prepare_request_call_compresses_body_at_or_above_threshold(
     'body_size',
     [
         pytest.param(0, id='empty'),
-        pytest.param(1, id='single byte'),
-        pytest.param(MIN_COMPRESSION_SIZE - 1, id='just below threshold'),
+        pytest.param(1, id='single-byte'),
+        pytest.param(MIN_COMPRESSION_SIZE - 1, id='just-below-threshold'),
     ],
 )
 def test_prepare_request_call_skips_compression_below_threshold(compressor_case: tuple, body_size: int) -> None:
@@ -951,9 +951,9 @@ def test_prepare_request_call_measures_threshold_in_bytes_not_characters(compres
 @pytest.mark.parametrize(
     'data',
     [
-        pytest.param(b'x' * MIN_COMPRESSION_SIZE, id='bytes at threshold'),
-        pytest.param(bytearray(b'x' * MIN_COMPRESSION_SIZE), id='bytearray at threshold'),
-        pytest.param('x' * MIN_COMPRESSION_SIZE, id='ascii str at threshold'),
+        pytest.param(b'x' * MIN_COMPRESSION_SIZE, id='bytes-at-threshold'),
+        pytest.param(bytearray(b'x' * MIN_COMPRESSION_SIZE), id='bytearray-at-threshold'),
+        pytest.param('x' * MIN_COMPRESSION_SIZE, id='ascii-str-at-threshold'),
     ],
 )
 def test_is_body_worth_compressing(data: Any) -> None:
@@ -964,10 +964,10 @@ def test_is_body_worth_compressing(data: Any) -> None:
 @pytest.mark.parametrize(
     'data',
     [
-        pytest.param(None, id='no body'),
-        pytest.param(b'x' * (MIN_COMPRESSION_SIZE - 1), id='bytes below threshold'),
-        pytest.param('x' * (MIN_COMPRESSION_SIZE - 1), id='ascii str below threshold'),
-        pytest.param('\u00e9' * (MIN_COMPRESSION_SIZE // 2 + 1), id='multibyte str below char threshold'),
+        pytest.param(None, id='no-body'),
+        pytest.param(b'x' * (MIN_COMPRESSION_SIZE - 1), id='bytes-below-threshold'),
+        pytest.param('x' * (MIN_COMPRESSION_SIZE - 1), id='ascii-str-below-threshold'),
+        pytest.param('\u00e9' * (MIN_COMPRESSION_SIZE // 2 + 1), id='multibyte-str-below-char-threshold'),
         pytest.param(BytesIO(b'x' * MIN_COMPRESSION_SIZE), id='file-like'),
         pytest.param({'key': 'x' * MIN_COMPRESSION_SIZE}, id='mapping'),
     ],
@@ -1055,7 +1055,7 @@ def test_prepare_request_call_keeps_a_body_the_caller_built() -> None:
     'data',
     [
         pytest.param({'key': 'value'}, id='dict'),
-        pytest.param([b'chunk'], id='list of chunks'),
+        pytest.param([b'chunk'], id='list-of-chunks'),
         pytest.param(memoryview(b'payload'), id='memoryview'),
         pytest.param(42, id='int'),
     ],
@@ -1071,9 +1071,9 @@ def test_prepare_request_call_rejects_a_body_it_can_neither_send_nor_stream(data
 @pytest.mark.parametrize(
     'content_type',
     [
-        pytest.param('image/svg+xml', id='structured xml suffix'),
-        pytest.param('image/bmp', id='raw bitmap'),
-        pytest.param('audio/wav', id='raw audio'),
+        pytest.param('image/svg+xml', id='structured-xml-suffix'),
+        pytest.param('image/bmp', id='raw-bitmap'),
+        pytest.param('audio/wav', id='raw-audio'),
     ],
 )
 def test_prepare_request_call_compresses_exceptions_to_compressed_prefixes(
@@ -1156,18 +1156,18 @@ def test_prepare_request_call_json_keeps_caller_content_type() -> None:
 @pytest.mark.parametrize(
     ('caller_headers', 'body'),
     [
-        pytest.param({'content-encoding': 'br'}, b'x' * MIN_COMPRESSION_SIZE, id='body the client would compress'),
-        pytest.param({'content-encoding': 'br'}, b'payload', id='body below the size threshold'),
+        pytest.param({'content-encoding': 'br'}, b'x' * MIN_COMPRESSION_SIZE, id='compressible-body'),
+        pytest.param({'content-encoding': 'br'}, b'payload', id='body-below-size-threshold'),
         pytest.param(
             {'content-encoding': 'br', 'content-type': 'image/jpeg'},
             b'\xff' * MIN_COMPRESSION_SIZE,
-            id='already-compressed content type',
+            id='already-compressed-content-type',
         ),
-        pytest.param({'content-encoding': 'identity'}, b'x' * MIN_COMPRESSION_SIZE, id='identity opt-out'),
+        pytest.param({'content-encoding': 'identity'}, b'x' * MIN_COMPRESSION_SIZE, id='identity-opt-out'),
         pytest.param(
             {'content-encoding': 'deflate'},
             b'x' * MIN_COMPRESSION_SIZE,
-            id='encoding the client has no compressor for',
+            id='encoding-without-compressor',
         ),
     ],
 )
@@ -1686,7 +1686,7 @@ def test_generator_source_is_closed_when_the_transport_stops_pulling_early() -> 
     'make_source',
     [
         pytest.param(tracked_chunks, id='generator'),
-        pytest.param(tracked_async_chunks, id='async generator'),
+        pytest.param(tracked_async_chunks, id='async-generator'),
     ],
 )
 async def test_generator_source_is_closed_when_the_transport_stops_pulling_early_async(

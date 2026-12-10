@@ -46,13 +46,13 @@ def test_read_spec_version_returns_the_version() -> None:
 @pytest.mark.parametrize(
     'payload',
     [
-        pytest.param(b'{}', id='too small'),
-        pytest.param(b'<html>error</html>' + b'x' * MIN_SPEC_SIZE_BYTES, id='not JSON'),
-        pytest.param(json.dumps(['x' * MIN_SPEC_SIZE_BYTES]).encode(), id='JSON array'),
-        pytest.param(json.dumps({'padding': 'x' * MIN_SPEC_SIZE_BYTES}).encode(), id='missing top-level members'),
-        pytest.param(make_spec(info={'title': 'Apify API'}), id='no info.version'),
-        pytest.param(make_spec(info={'version': ''}), id='empty info.version'),
-        pytest.param(make_spec(info='not an object'), id='info is not an object'),
+        pytest.param(b'{}', id='too-small'),
+        pytest.param(b'<html>error</html>' + b'x' * MIN_SPEC_SIZE_BYTES, id='not-json'),
+        pytest.param(json.dumps(['x' * MIN_SPEC_SIZE_BYTES]).encode(), id='json-array'),
+        pytest.param(json.dumps({'padding': 'x' * MIN_SPEC_SIZE_BYTES}).encode(), id='missing-top-level-members'),
+        pytest.param(make_spec(info={'title': 'Apify API'}), id='no-info-version'),
+        pytest.param(make_spec(info={'version': ''}), id='empty-info-version'),
+        pytest.param(make_spec(info='not an object'), id='info-is-not-an-object'),
     ],
 )
 def test_read_spec_version_rejects_unusable_payloads(payload: bytes) -> None:
@@ -67,11 +67,11 @@ def test_read_spec_version_rejects_unusable_payloads(payload: bytes) -> None:
     'content',
     [
         pytest.param('[tool.apify.openapi-spec]\nversion = "old"\n', id='canonical'),
-        pytest.param('[tool.apify.openapi-spec]\nversion="old"\n', id='no spaces around the equals sign'),
-        pytest.param('[ tool.apify.openapi-spec ]\nversion = "old"\n', id='spaces inside the table header'),
-        pytest.param('[tool.apify.openapi-spec] # pinned\nversion = "old"\n', id='comment after the table header'),
-        pytest.param('[tool.apify.openapi-spec]\n# a note\nversion = "old"\n', id='comment before the entry'),
-        pytest.param('[tool.other]\nversion = "keep"\n\n[tool.apify.openapi-spec]\nversion = "old"\n', id='not first'),
+        pytest.param('[tool.apify.openapi-spec]\nversion="old"\n', id='no-spaces-around-equals'),
+        pytest.param('[ tool.apify.openapi-spec ]\nversion = "old"\n', id='spaces-inside-table-header'),
+        pytest.param('[tool.apify.openapi-spec] # pinned\nversion = "old"\n', id='comment-after-table-header'),
+        pytest.param('[tool.apify.openapi-spec]\n# a note\nversion = "old"\n', id='comment-before-entry'),
+        pytest.param('[tool.other]\nversion = "keep"\n\n[tool.apify.openapi-spec]\nversion = "old"\n', id='not-first'),
     ],
 )
 def test_write_recorded_version_rewrites_any_valid_layout(

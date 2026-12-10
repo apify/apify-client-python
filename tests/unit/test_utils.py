@@ -256,11 +256,11 @@ def test_encode_webhooks_to_base64_from_dicts() -> None:
 @pytest.mark.parametrize(
     ('status_code', 'error_type', 'should_suppress'),
     [
-        pytest.param(HTTPStatus.NOT_FOUND, 'record-not-found', True, id='404 record-not-found'),
-        pytest.param(HTTPStatus.NOT_FOUND, 'record-or-token-not-found', True, id='404 token-not-found'),
-        pytest.param(HTTPStatus.NOT_FOUND, 'some-other-error', True, id='404 other error type'),
-        pytest.param(HTTPStatus.BAD_REQUEST, 'record-not-found', False, id='400 record-not-found'),
-        pytest.param(HTTPStatus.INTERNAL_SERVER_ERROR, 'record-not-found', False, id='500 record-not-found'),
+        pytest.param(HTTPStatus.NOT_FOUND, 'record-not-found', True, id='404-record-not-found'),
+        pytest.param(HTTPStatus.NOT_FOUND, 'record-or-token-not-found', True, id='404-token-not-found'),
+        pytest.param(HTTPStatus.NOT_FOUND, 'some-other-error', True, id='404-other-error-type'),
+        pytest.param(HTTPStatus.BAD_REQUEST, 'record-not-found', False, id='400-record-not-found'),
+        pytest.param(HTTPStatus.INTERNAL_SERVER_ERROR, 'record-not-found', False, id='500-record-not-found'),
     ],
 )
 def test_catch_not_found_or_throw(status_code: HTTPStatus, error_type: str, *, should_suppress: bool) -> None:
@@ -282,15 +282,15 @@ def test_catch_not_found_or_throw(status_code: HTTPStatus, error_type: str, *, s
 @pytest.mark.parametrize(
     ('input_dict', 'expected'),
     [
-        pytest.param({'a': 1, 'b': None, 'c': 3}, {'a': 1, 'c': 3}, id='Simple case'),
-        pytest.param({'a': {'b': None, 'c': 2}, 'd': None}, {'a': {'b': None, 'c': 2}}, id='Keep nested None'),
-        pytest.param({'a': {'b': {'c': None, 'd': 4}}}, {'a': {'b': {'c': None, 'd': 4}}}, id='Deep nesting'),
-        pytest.param({'a': None, 'b': None}, {}, id='Empty dict after filtering'),
-        pytest.param({'a': {}, 'c': 3}, {'c': 3}, id='Remove empty dicts'),
-        pytest.param({'a': {'b': {}}, 'c': 3}, {'a': {'b': {}}, 'c': 3}, id='Keep nested empty dicts'),
-        pytest.param({'a': {'b': None}, 'c': 3}, {'a': {'b': None}, 'c': 3}, id='Dict with only None is kept'),
-        pytest.param({'a': [], 'b': [None]}, {'a': [], 'b': [None]}, id='Keep lists as passed'),
-        pytest.param({'a': 0, 'b': '', 'c': False}, {'a': 0, 'b': '', 'c': False}, id='Keep falsy non-None values'),
+        pytest.param({'a': 1, 'b': None, 'c': 3}, {'a': 1, 'c': 3}, id='simple-case'),
+        pytest.param({'a': {'b': None, 'c': 2}, 'd': None}, {'a': {'b': None, 'c': 2}}, id='keep-nested-none'),
+        pytest.param({'a': {'b': {'c': None, 'd': 4}}}, {'a': {'b': {'c': None, 'd': 4}}}, id='deep-nesting'),
+        pytest.param({'a': None, 'b': None}, {}, id='empty-dict-after-filtering'),
+        pytest.param({'a': {}, 'c': 3}, {'c': 3}, id='remove-empty-dicts'),
+        pytest.param({'a': {'b': {}}, 'c': 3}, {'a': {'b': {}}, 'c': 3}, id='keep-nested-empty-dicts'),
+        pytest.param({'a': {'b': None}, 'c': 3}, {'a': {'b': None}, 'c': 3}, id='dict-with-only-none-is-kept'),
+        pytest.param({'a': [], 'b': [None]}, {'a': [], 'b': [None]}, id='keep-lists-as-passed'),
+        pytest.param({'a': 0, 'b': '', 'c': False}, {'a': 0, 'b': '', 'c': False}, id='keep-falsy-non-none-values'),
     ],
 )
 def test__clean_json_payload(input_dict: dict, expected: dict) -> None:
@@ -308,9 +308,9 @@ def test_encode_key_value_store_record_value_dict() -> None:
 @pytest.mark.parametrize(
     ('input_value', 'input_content_type', 'expected_value', 'expected_content_type'),
     [
-        pytest.param('hello', None, 'hello', 'text/plain; charset=utf-8', id='String is text/plain'),
-        pytest.param(b'binary data', None, b'binary data', 'application/octet-stream', id='Bytes is octet-stream'),
-        pytest.param('hello', 'text/html', 'hello', 'text/html', id='Custom content type is preserved'),
+        pytest.param('hello', None, 'hello', 'text/plain; charset=utf-8', id='string-is-text-plain'),
+        pytest.param(b'binary data', None, b'binary data', 'application/octet-stream', id='bytes-is-octet-stream'),
+        pytest.param('hello', 'text/html', 'hello', 'text/html', id='custom-content-type-is-preserved'),
     ],
 )
 def test_encode_key_value_store_record_value(
@@ -352,12 +352,12 @@ async def async_chunks() -> AsyncIterator[bytes]:
 @pytest.mark.parametrize(
     ('make_value', 'expected_content_type'),
     [
-        pytest.param(lambda: io.BytesIO(b'buffer data'), 'application/octet-stream', id='binary file-like'),
-        pytest.param(lambda: io.StringIO('buffer data'), 'text/plain; charset=utf-8', id='text-mode file-like'),
-        pytest.param(lambda: Reader(b'buffer data'), 'application/octet-stream', id='duck-typed reader'),
-        pytest.param(lambda: AsyncReader(b'buffer data'), 'application/octet-stream', id='async reader'),
-        pytest.param(lambda: iter([b'buffer', b' data']), 'application/octet-stream', id='bytes iterator'),
-        pytest.param(async_chunks, 'application/octet-stream', id='async bytes iterator'),
+        pytest.param(lambda: io.BytesIO(b'buffer data'), 'application/octet-stream', id='binary-file-like'),
+        pytest.param(lambda: io.StringIO('buffer data'), 'text/plain; charset=utf-8', id='text-mode-file-like'),
+        pytest.param(lambda: Reader(b'buffer data'), 'application/octet-stream', id='duck-typed-reader'),
+        pytest.param(lambda: AsyncReader(b'buffer data'), 'application/octet-stream', id='async-reader'),
+        pytest.param(lambda: iter([b'buffer', b' data']), 'application/octet-stream', id='bytes-iterator'),
+        pytest.param(async_chunks, 'application/octet-stream', id='async-bytes-iterator'),
     ],
 )
 def test_encode_key_value_store_record_value_passes_streamed_value_through(
@@ -394,8 +394,8 @@ def test_encode_key_value_store_record_value_serializes_list_as_json() -> None:
     ('value', 'match'),
     [
         pytest.param('already gzipped, honest', 'Cannot upload a str value', id='string'),
-        pytest.param({'a': 1}, 'Cannot upload a dict value', id='json-serializable object'),
-        pytest.param(io.StringIO('buffer data'), 'opened in text mode', id='text-mode file-like'),
+        pytest.param({'a': 1}, 'Cannot upload a dict value', id='json-serializable-object'),
+        pytest.param(io.StringIO('buffer data'), 'opened in text mode', id='text-mode-file-like'),
     ],
 )
 def test_encode_key_value_store_record_value_declared_compression_of_non_bytes_raises(value: Any, match: str) -> None:
@@ -409,8 +409,8 @@ def test_encode_key_value_store_record_value_declared_compression_of_non_bytes_r
     [
         pytest.param(_GZIPPED_DATA, 'gzip', _GZIPPED_DATA, id='bytes'),
         pytest.param(bytearray(_GZIPPED_DATA), 'gzip', bytearray(_GZIPPED_DATA), id='bytearray'),
-        pytest.param('buffer data', 'identity', 'buffer data', id='string under identity'),
-        pytest.param({'a': 1}, ' Identity ', b'{"a": 1}', id='json-serializable object under padded identity'),
+        pytest.param('buffer data', 'identity', 'buffer data', id='string-under-identity'),
+        pytest.param({'a': 1}, ' Identity ', b'{"a": 1}', id='json-object-under-padded-identity'),
     ],
 )
 def test_encode_key_value_store_record_value_accepts_declared_encoding(
@@ -424,9 +424,9 @@ def test_encode_key_value_store_record_value_accepts_declared_encoding(
 @pytest.mark.parametrize(
     'make_value',
     [
-        pytest.param(lambda: io.BytesIO(_GZIPPED_DATA), id='binary file-like'),
-        pytest.param(lambda: Reader(_GZIPPED_DATA), id='duck-typed reader'),
-        pytest.param(lambda: iter([_GZIPPED_DATA]), id='bytes iterator'),
+        pytest.param(lambda: io.BytesIO(_GZIPPED_DATA), id='binary-file-like'),
+        pytest.param(lambda: Reader(_GZIPPED_DATA), id='duck-typed-reader'),
+        pytest.param(lambda: iter([_GZIPPED_DATA]), id='bytes-iterator'),
     ],
 )
 def test_encode_key_value_store_record_value_streams_pre_encoded_value(make_value: Callable[[], Any]) -> None:
@@ -450,30 +450,30 @@ def test_encode_key_value_store_record_value_non_encodable_with_explicit_content
         pytest.param(None, True, id='missing'),
         pytest.param('', True, id='empty'),
         pytest.param('application/json', True, id='json'),
-        pytest.param('text/plain; charset=utf-8', True, id='text with parameters'),
-        pytest.param('application/octet-stream', True, id='unknown binary'),
-        pytest.param('application/vnd.api+json', True, id='structured json suffix'),
-        pytest.param('image/svg+xml', True, id='svg under a compressed prefix'),
-        pytest.param('IMAGE/SVG+XML; charset=utf-8', True, id='svg uppercase with parameters'),
-        pytest.param('image/bmp', True, id='raw bitmap under a compressed prefix'),
-        pytest.param('image/tiff', True, id='tiff under a compressed prefix'),
-        pytest.param('audio/wav', True, id='raw audio under a compressed prefix'),
-        pytest.param('audio/L24', True, id='raw pcm audio in its registered casing'),
-        pytest.param('audio/midi', True, id='midi event data under a compressed prefix'),
-        pytest.param('image/png', False, id='image prefix'),
-        pytest.param('video/mp4', False, id='video prefix'),
-        pytest.param('audio/mpeg', False, id='audio prefix'),
+        pytest.param('text/plain; charset=utf-8', True, id='text-with-parameters'),
+        pytest.param('application/octet-stream', True, id='unknown-binary'),
+        pytest.param('application/vnd.api+json', True, id='structured-json-suffix'),
+        pytest.param('image/svg+xml', True, id='svg-under-compressed-prefix'),
+        pytest.param('IMAGE/SVG+XML; charset=utf-8', True, id='svg-uppercase-with-parameters'),
+        pytest.param('image/bmp', True, id='raw-bitmap-under-compressed-prefix'),
+        pytest.param('image/tiff', True, id='tiff-under-compressed-prefix'),
+        pytest.param('audio/wav', True, id='raw-audio-under-compressed-prefix'),
+        pytest.param('audio/L24', True, id='raw-pcm-audio-registered-casing'),
+        pytest.param('audio/midi', True, id='midi-under-compressed-prefix'),
+        pytest.param('image/png', False, id='image-prefix'),
+        pytest.param('video/mp4', False, id='video-prefix'),
+        pytest.param('audio/mpeg', False, id='audio-prefix'),
         pytest.param('application/zip', False, id='archive'),
-        pytest.param('application/x-gzip', False, id='gzip archive'),
-        pytest.param('application/x-zip-compressed', False, id='windows zip archive'),
-        pytest.param('application/epub+zip', False, id='zip container with a suffix'),
+        pytest.param('application/x-gzip', False, id='gzip-archive'),
+        pytest.param('application/x-zip-compressed', False, id='windows-zip-archive'),
+        pytest.param('application/epub+zip', False, id='zip-container-with-suffix'),
         pytest.param(
             'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
             False,
-            id='office open xml document',
+            id='office-open-xml-document',
         ),
-        pytest.param('font/woff2', False, id='web font'),
-        pytest.param('  Image/PNG  ', False, id='surrounding whitespace and mixed case'),
+        pytest.param('font/woff2', False, id='web-font'),
+        pytest.param('  Image/PNG  ', False, id='surrounding-whitespace-and-mixed-case'),
     ],
 )
 def test_is_compressible_content_type(content_type: str | None, *, expected: bool) -> None:
@@ -491,8 +491,8 @@ def test_response_to_dict() -> None:
 @pytest.mark.parametrize(
     'json_return_value',
     [
-        pytest.param(['list', 'response'], id='List response'),
-        pytest.param('string', id='String response'),
+        pytest.param(['list', 'response'], id='list-response'),
+        pytest.param('string', id='string-response'),
     ],
 )
 def test_response_to_dict_raises_for_non_dict(json_return_value: object) -> None:
@@ -528,8 +528,8 @@ def test_response_to_list_raises_for_non_list() -> None:
 @pytest.mark.parametrize(
     'parse',
     [
-        pytest.param(response_to_dict, id='response_to_dict'),
-        pytest.param(response_to_list, id='response_to_list'),
+        pytest.param(response_to_dict, id='response-to-dict'),
+        pytest.param(response_to_list, id='response-to-list'),
     ],
 )
 def test_response_parsing_raises_invalid_response_body_error(parse: Callable[[Any], object]) -> None:
@@ -546,16 +546,16 @@ def test_response_parsing_raises_invalid_response_body_error(parse: Callable[[An
 @pytest.mark.parametrize(
     ('input_value', 'expected'),
     [
-        pytest.param(0, '0', id='Zero'),
-        pytest.param(1, '1', id='One'),
-        pytest.param(9, '9', id='Last digit'),
-        pytest.param(10, 'a', id='First lowercase letter'),
-        pytest.param(35, 'z', id='Last lowercase letter'),
-        pytest.param(36, 'A', id='First uppercase letter'),
-        pytest.param(61, 'Z', id='Last uppercase letter'),
-        pytest.param(62, '10', id='First two-char encoding'),
+        pytest.param(0, '0', id='zero'),
+        pytest.param(1, '1', id='one'),
+        pytest.param(9, '9', id='last-digit'),
+        pytest.param(10, 'a', id='first-lowercase-letter'),
+        pytest.param(35, 'z', id='last-lowercase-letter'),
+        pytest.param(36, 'A', id='first-uppercase-letter'),
+        pytest.param(61, 'Z', id='last-uppercase-letter'),
+        pytest.param(62, '10', id='first-two-char-encoding'),
         pytest.param(100, '1C', id='100'),
-        pytest.param(123456, 'w7e', id='Large number'),
+        pytest.param(123456, 'w7e', id='large-number'),
     ],
 )
 def test_encode_base62(input_value: int, expected: str) -> None:
@@ -616,13 +616,13 @@ def test_create_storage_signature() -> None:
 @pytest.mark.parametrize(
     ('base', 'override', 'expected'),
     [
-        pytest.param(None, None, {}, id='both none'),
-        pytest.param({'Accept': 'a'}, None, {'Accept': 'a'}, id='override none'),
-        pytest.param(None, {'Accept': 'a'}, {'Accept': 'a'}, id='base none'),
-        pytest.param({'Accept': 'a'}, {'X-Custom': 'b'}, {'Accept': 'a', 'X-Custom': 'b'}, id='disjoint names'),
-        pytest.param({'Authorization': 'x'}, {'Authorization': 'y'}, {'Authorization': 'y'}, id='same casing'),
-        pytest.param({'Authorization': 'x'}, {'authorization': 'y'}, {'authorization': 'y'}, id='lowercase override'),
-        pytest.param({'authorization': 'x'}, {'AUTHORIZATION': 'y'}, {'AUTHORIZATION': 'y'}, id='uppercase override'),
+        pytest.param(None, None, {}, id='both-none'),
+        pytest.param({'Accept': 'a'}, None, {'Accept': 'a'}, id='override-none'),
+        pytest.param(None, {'Accept': 'a'}, {'Accept': 'a'}, id='base-none'),
+        pytest.param({'Accept': 'a'}, {'X-Custom': 'b'}, {'Accept': 'a', 'X-Custom': 'b'}, id='disjoint-names'),
+        pytest.param({'Authorization': 'x'}, {'Authorization': 'y'}, {'Authorization': 'y'}, id='same-casing'),
+        pytest.param({'Authorization': 'x'}, {'authorization': 'y'}, {'authorization': 'y'}, id='lowercase-override'),
+        pytest.param({'authorization': 'x'}, {'AUTHORIZATION': 'y'}, {'AUTHORIZATION': 'y'}, id='uppercase-override'),
     ],
 )
 def test_merge_headers(

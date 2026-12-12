@@ -474,6 +474,16 @@ GeneralAccess = (
 """Defines the general access level for the resource."""
 
 
+GitIntegrationUnauthorizedErrorType = (
+    Literal[
+        'token-not-provided',
+        'user-or-token-not-found',
+        'invalid-git-auth-token',
+    ]
+    | str
+)
+
+
 HttpMethod = (
     Literal[
         'GET',
@@ -558,6 +568,15 @@ Tenancy = (
     | str
 )
 """Whether each user gets their own standby runs (`SINGLE_TENANT`) or runs are shared across users (`MULTI_TENANT`)."""
+
+
+UnauthorizedErrorType = (
+    Literal[
+        'token-not-provided',
+        'user-or-token-not-found',
+    ]
+    | str
+)
 
 
 VersionSourceType = (

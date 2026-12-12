@@ -193,7 +193,11 @@ class TaskClient(ResourceClient):
                 },
             ),
         )
-        result = self._update(timeout=timeout, **task_fields.model_dump(by_alias=True, exclude_none=True))
+        payload = task_fields.model_dump(by_alias=True, exclude_none=True)
+        if task_input is not None:
+            # `exclude_none` would also drop the `None` values the caller put in the input.
+            payload['input'] = task_input.model_dump()
+        result = self._update(timeout=timeout, **payload)
         return validate_response(TaskResponse, result).data
 
     def publish(self, *, timeout: Timeout = 'short') -> Task:
@@ -638,7 +642,11 @@ class TaskClientAsync(ResourceClientAsync):
                 },
             ),
         )
-        result = await self._update(timeout=timeout, **task_fields.model_dump(by_alias=True, exclude_none=True))
+        payload = task_fields.model_dump(by_alias=True, exclude_none=True)
+        if task_input is not None:
+            # `exclude_none` would also drop the `None` values the caller put in the input.
+            payload['input'] = task_input.model_dump()
+        result = await self._update(timeout=timeout, **payload)
         return validate_response(TaskResponse, result).data
 
     async def publish(self, *, timeout: Timeout = 'short') -> Task:

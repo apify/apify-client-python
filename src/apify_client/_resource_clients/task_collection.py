@@ -227,7 +227,11 @@ class TaskCollectionClient(ResourceClient):
                 },
             ),
         )
-        result = self._create(timeout=timeout, **task_fields.model_dump(by_alias=True, exclude_none=True))
+        payload = task_fields.model_dump(by_alias=True, exclude_none=True)
+        if task_input is not None:
+            # `exclude_none` would also drop the `None` values the caller put in the input.
+            payload['input'] = task_input.model_dump()
+        result = self._create(timeout=timeout, **payload)
         return validate_response(TaskResponse, result).data
 
 
@@ -429,5 +433,9 @@ class TaskCollectionClientAsync(ResourceClientAsync):
                 },
             ),
         )
-        result = await self._create(timeout=timeout, **task_fields.model_dump(by_alias=True, exclude_none=True))
+        payload = task_fields.model_dump(by_alias=True, exclude_none=True)
+        if task_input is not None:
+            # `exclude_none` would also drop the `None` values the caller put in the input.
+            payload['input'] = task_input.model_dump()
+        result = await self._create(timeout=timeout, **payload)
         return validate_response(TaskResponse, result).data

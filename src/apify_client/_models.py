@@ -16,6 +16,7 @@ from apify_client._literals import (
     Encoding,
     ErrorType,
     GeneralAccess,
+    GitIntegrationUnauthorizedErrorType,
     HttpMethod,
     MonitoringLevel,
     OAuthProviderType,
@@ -23,6 +24,7 @@ from apify_client._literals import (
     RunOrigin,
     SourceCodeFileFormat,
     Tenancy,
+    UnauthorizedErrorType,
     VersionSourceType,
     WebhookDispatchStatus,
     WebhookEventType,
@@ -1830,6 +1832,26 @@ class FreeActorPricingInfo(CommonActorPricingInfo):
         alias_generator=to_camel,
     )
     pricing_model: Literal['FREE']
+
+
+@docs_group('Models')
+class GitIntegrationUnauthorizedError(BaseModel):
+    model_config = ConfigDict(
+        extra='allow',
+        populate_by_name=True,
+        alias_generator=to_camel,
+    )
+    error: GitIntegrationUnauthorizedErrorDetail
+
+
+@docs_group('Models')
+class GitIntegrationUnauthorizedErrorDetail(ErrorDetail):
+    model_config = ConfigDict(
+        extra='allow',
+        populate_by_name=True,
+        alias_generator=to_camel,
+    )
+    type: GitIntegrationUnauthorizedErrorType | None = None
 
 
 @docs_group('Models')
@@ -4496,6 +4518,26 @@ class TieredPricingPerEventEntry(BaseModel):
     """
     Price per event in USD for this tier.
     """
+
+
+@docs_group('Models')
+class UnauthorizedError(BaseModel):
+    model_config = ConfigDict(
+        extra='allow',
+        populate_by_name=True,
+        alias_generator=to_camel,
+    )
+    error: UnauthorizedErrorDetail
+
+
+@docs_group('Models')
+class UnauthorizedErrorDetail(ErrorDetail):
+    model_config = ConfigDict(
+        extra='allow',
+        populate_by_name=True,
+        alias_generator=to_camel,
+    )
+    type: UnauthorizedErrorType | None = None
 
 
 @docs_group('Models')

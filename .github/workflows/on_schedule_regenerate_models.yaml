@@ -19,7 +19,7 @@ concurrency:
   group: regenerate-models
   cancel-in-progress: false
 
-# Writes go through the service account token below, not through `GITHUB_TOKEN`.
+# Writes go through the Open Source Release Bot token below, not through `GITHUB_TOKEN`.
 permissions:
   contents: read
 
@@ -39,13 +39,27 @@ jobs:
     environment:
       name: pypi
       deployment: false
+    permissions:
+      contents: read
+      # For the Open Source Release Bot token.
+      id-token: write
 
     steps:
+      # Pushes and deletes the auto-update branch, and opens and closes its pull request.
+      - name: Get Open Source Release Bot token
+        id: app-token
+        uses: apify/actions/get-github-app-token@v1.15.0
+        with:
+          app: apify-open-source-release-bot
+          permissions: |
+            contents: write
+            pull_requests: write
+
       - name: Checkout master
         uses: actions/checkout@v7.0.1
         with:
           ref: master
-          token: ${{ secrets.APIFY_SERVICE_ACCOUNT_GITHUB_TOKEN }}
+          token: ${{ steps.app-token.outputs.token }}
           fetch-depth: 0
 
       - name: Set up uv package manager
@@ -86,7 +100,7 @@ jobs:
         id: review
         if: steps.changes.outputs.has-changes == 'true'
         env:
-          GH_TOKEN: ${{ secrets.APIFY_SERVICE_ACCOUNT_GITHUB_TOKEN }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           # `--exit-code` reports 2 for "no such branch"; any other failure must not read as an absent branch, or a
           # transient network error would retire a current pull request.
@@ -128,7 +142,7 @@ jobs:
       - name: Retire the superseded pull request
         if: steps.changes.outputs.has-changes == 'true' && steps.review.outputs.is-new == 'true'
         env:
-          GH_TOKEN: ${{ secrets.APIFY_SERVICE_ACCOUNT_GITHUB_TOKEN }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           PR_NUMBER=$(gh pr list --head "$BRANCH_NAME" --base master --state open --json number --jq '.[0].number // empty')
@@ -155,14 +169,14 @@ jobs:
             src/apify_client/_models.py
             src/apify_client/_typeddicts.py
             src/apify_client/_literals.py
-          github-token: ${{ secrets.APIFY_SERVICE_ACCOUNT_GITHUB_TOKEN }}
+          github-token: ${{ steps.app-token.outputs.token }}
           branch: ${{ env.BRANCH_NAME }}
           create-branch: "true"
 
       - name: Create the pull request
         if: steps.commit.outputs.committed == 'true'
         env:
-          GH_TOKEN: ${{ secrets.APIFY_SERVICE_ACCOUNT_GITHUB_TOKEN }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
           WORKFLOW_NAME: ${{ github.workflow }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           PREVIOUS_SPEC_VERSION: ${{ steps.previous-spec.outputs.version }}

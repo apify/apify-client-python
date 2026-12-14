@@ -17,6 +17,7 @@ workflows:
         - 'apify/actions@v1.11.0'
     '.github/workflows/manual_release_beta.yaml':
         - 'apify/actions@v1.11.0'
+        - 'apify/actions@v1.15.0'
     '.github/workflows/manual_release_docs.yaml':
         - 'actions/checkout@v7.0.1'
         - 'actions/configure-pages@v6.0.0'
@@ -27,9 +28,11 @@ workflows:
         - 'actions/upload-artifact@v7.0.2'
         - 'actions/upload-pages-artifact@v5.0.0'
         - 'apify/actions@v1.11.0'
+        - 'apify/actions@v1.15.0'
         - 'astral-sh/setup-uv@v10.4.2'
     '.github/workflows/manual_release_stable.yaml':
         - 'apify/actions@v1.11.0'
+        - 'apify/actions@v1.15.0'
         - 'softprops/action-gh-release@v3.0.5'
     '.github/workflows/manual_version_docs.yaml':
         - 'actions/checkout@v7.0.1'
@@ -38,6 +41,7 @@ workflows:
         - 'actions/setup-python@v7.1.0'
         - 'actions/upload-artifact@v7.0.2'
         - 'apify/actions@v1.11.0'
+        - 'apify/actions@v1.15.0'
         - 'astral-sh/setup-uv@v10.4.2'
     '.github/workflows/on_issue.yaml':
         - 'actions/github-script@v9.0.0'
@@ -48,6 +52,7 @@ workflows:
     '.github/workflows/on_schedule_regenerate_models.yaml':
         - 'actions/checkout@v7.0.1'
         - 'apify/actions@v1.11.0'
+        - 'apify/actions@v1.15.0'
         - 'astral-sh/setup-uv@v10.4.2'
         - 'slackapi/slack-github-action@v4.0.0'
     '.github/workflows/publish_to_pypi.yaml':
@@ -201,6 +206,11 @@ dependencies:
             - 'damianreeves/write-file-action@6929a9a6d1807689191dcc8bbe62b54d70a32b42'
             - 'pierotofy/set-swap-space@49819abfb41bd9b44fb781159c033dba90353a7c'
             - 'pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413'
+    'apify/actions@v1.15.0':
+        ref: 'v1.15.0'
+        commit: 'sha1-fdcde7e606040a4668377b94402d43f37acd5b19'
+        owner_id: 24586296
+        repo_id: 1238646352
     'astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b':
         ref: 'v8.1.0'
         commit: 'sha1-08807647e7069bb48b6ef5acd8ec9567f424441b'

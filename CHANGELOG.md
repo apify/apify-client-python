@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 <!-- git-cliff-unreleased-start -->
 
+## 3.6.1 - **not yet released**
+
+### 🐛 Bug Fixes
+
+- Keep `None` values of `task_input` in task update and create ([#1292](https://github.com/apify/apify-client-python/pull/1292)) ([748f96d](https://github.com/apify/apify-client-python/commit/748f96da40c508820ebd41ed8c19ce853982df60)) by [@youdie006](https://github.com/youdie006)
+
 <!-- git-cliff-unreleased-end -->
 
 ## [3.6.0](https://github.com/apify/apify-client-python/releases/tag/v3.6.0) (2026-12-02)

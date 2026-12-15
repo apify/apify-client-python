@@ -48,7 +48,7 @@ jobs:
       # Pushes and deletes the auto-update branch, and opens and closes its pull request.
       - name: Get Open Source Release Bot token
         id: app-token
-        uses: apify/actions/get-github-app-token@v1.15.0
+        uses: apify/actions/get-github-app-token@v1.16.0
         with:
           app: apify-open-source-release-bot
           permissions: |
@@ -161,7 +161,7 @@ jobs:
       - name: Commit the regenerated models
         id: commit
         if: steps.changes.outputs.has-changes == 'true' && steps.review.outputs.is-new == 'true'
-        uses: apify/actions/signed-commit@v1.11.0
+        uses: apify/actions/signed-commit@v1.16.0
         with:
           message: ${{ env.PR_TITLE }}
           add: >-

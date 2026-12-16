@@ -7,6 +7,7 @@ from apify_client._models import ListOfRuns, ListOfRunsResponse
 from apify_client._pagination import get_items_iterator, get_items_iterator_async
 from apify_client._resource_clients._resource_client import ResourceClient, ResourceClientAsync
 from apify_client._utils.http import validate_response
+from apify_client._utils.validation import check_not_negative
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Iterator
@@ -67,6 +68,7 @@ class RunCollectionClient(ResourceClient):
         Returns:
             The retrieved Actor runs.
         """
+        check_not_negative(limit=limit, offset=offset)
         status_param = list(status) if isinstance(status, list) else status
 
         result = self._list(
@@ -113,6 +115,7 @@ class RunCollectionClient(ResourceClient):
         Yields:
             The Actor runs matching the specified filters.
         """
+        check_not_negative(limit=limit, offset=offset, chunk_size=chunk_size)
 
         def _callback(*, limit: int | None = None, offset: int | None = None) -> ListOfRuns:
             return self.list(
@@ -178,6 +181,7 @@ class RunCollectionClientAsync(ResourceClientAsync):
         Returns:
             The retrieved Actor runs.
         """
+        check_not_negative(limit=limit, offset=offset)
         status_param = list(status) if isinstance(status, list) else status
 
         result = await self._list(
@@ -224,6 +228,7 @@ class RunCollectionClientAsync(ResourceClientAsync):
         Yields:
             The Actor runs matching the specified filters.
         """
+        check_not_negative(limit=limit, offset=offset, chunk_size=chunk_size)
 
         async def _callback(*, limit: int | None = None, offset: int | None = None) -> ListOfRuns:
             return await self.list(

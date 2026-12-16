@@ -13,6 +13,7 @@ from apify_client._models import (
 from apify_client._pagination import get_items_iterator, get_items_iterator_async
 from apify_client._resource_clients._resource_client import ResourceClient, ResourceClientAsync
 from apify_client._utils.http import validate_response
+from apify_client._utils.validation import check_not_negative
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Iterator
@@ -66,6 +67,7 @@ class KeyValueStoreCollectionClient(ResourceClient):
         Returns:
             The list of available key-value stores matching the specified filters.
         """
+        check_not_negative(limit=limit, offset=offset)
         result = self._list(
             timeout=timeout,
             unnamed=unnamed,
@@ -107,6 +109,7 @@ class KeyValueStoreCollectionClient(ResourceClient):
         Yields:
             The available key-value stores matching the specified filters.
         """
+        check_not_negative(limit=limit, offset=offset, chunk_size=chunk_size)
 
         def _callback(*, limit: int | None = None, offset: int | None = None) -> ListOfKeyValueStores:
             return self.list(
@@ -183,6 +186,7 @@ class KeyValueStoreCollectionClientAsync(ResourceClientAsync):
         Returns:
             The list of available key-value stores matching the specified filters.
         """
+        check_not_negative(limit=limit, offset=offset)
         result = await self._list(
             timeout=timeout,
             unnamed=unnamed,
@@ -224,6 +228,7 @@ class KeyValueStoreCollectionClientAsync(ResourceClientAsync):
         Yields:
             The available key-value stores matching the specified filters.
         """
+        check_not_negative(limit=limit, offset=offset, chunk_size=chunk_size)
 
         async def _callback(*, limit: int | None = None, offset: int | None = None) -> ListOfKeyValueStores:
             return await self.list(

@@ -9,7 +9,7 @@ import time
 from collections.abc import AsyncIterator, Iterator
 from datetime import UTC, datetime, timedelta
 from io import BytesIO
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 from unittest.mock import AsyncMock, Mock
 
 import brotli
@@ -215,22 +215,48 @@ def test_base_http_client_initialization() -> None:
     assert isinstance(client2._statistics, ClientStatistics)
 
 
-@pytest.mark.parametrize(
-    'client_class',
-    [
-        pytest.param(ApifyClient, id='apify-client'),
-        pytest.param(ApifyClientAsync, id='apify-client-async'),
-        pytest.param(ConcreteHttpClient, id='custom-http-client'),
-        pytest.param(ImpitHttpClient, id='impit-http-client'),
-        pytest.param(ImpitHttpClientAsync, id='impit-http-client-async'),
-        pytest.param(Httpx2HttpClient, id='httpx2-http-client'),
-        pytest.param(Httpx2HttpClientAsync, id='httpx2-http-client-async'),
-    ],
-)
+_CONSTRUCTED_CLIENT_CLASSES = [
+    pytest.param(ApifyClient, id='apify-client'),
+    pytest.param(ApifyClientAsync, id='apify-client-async'),
+    pytest.param(ConcreteHttpClient, id='custom-http-client'),
+    pytest.param(ImpitHttpClient, id='impit-http-client'),
+    pytest.param(ImpitHttpClientAsync, id='impit-http-client-async'),
+    pytest.param(Httpx2HttpClient, id='httpx2-http-client'),
+    pytest.param(Httpx2HttpClientAsync, id='httpx2-http-client-async'),
+]
+
+_DURATION_OPTIONS = [
+    pytest.param('min_delay_between_retries', id='min-delay-between-retries'),
+    pytest.param('timeout_short', id='timeout-short'),
+    pytest.param('timeout_medium', id='timeout-medium'),
+    pytest.param('timeout_long', id='timeout-long'),
+    pytest.param('timeout_max', id='timeout-max'),
+]
+
+
+@pytest.mark.parametrize('client_class', _CONSTRUCTED_CLIENT_CLASSES)
 def test_negative_max_retries_is_rejected_at_construction(client_class: Callable[..., object]) -> None:
     """A negative `max_retries` raises `ValueError` from the constructor, before any request is made."""
-    with pytest.raises(ValueError, match='max_retries must be a non-negative integer, got -1'):
+    with pytest.raises(ValueError, match='max_retries must not be negative, got -1'):
         client_class(max_retries=-1)
+
+
+@pytest.mark.parametrize('option', _DURATION_OPTIONS)
+@pytest.mark.parametrize('client_class', _CONSTRUCTED_CLIENT_CLASSES)
+def test_negative_duration_option_is_rejected_at_construction(
+    client_class: Callable[..., object],
+    option: str,
+) -> None:
+    """A negative retry delay or timeout raises `ValueError` naming the option, before any request is made."""
+    with pytest.raises(ValueError, match=f'{option} must not be negative'):
+        client_class(**{option: timedelta(seconds=-1)})
+
+
+@pytest.mark.parametrize('option', _DURATION_OPTIONS)
+def test_zero_duration_option_is_accepted(option: str) -> None:
+    """A zero retry delay or timeout is not negative, so the client accepts it."""
+    options: dict[str, Any] = {option: timedelta(0)}
+    ApifyClient(**options)
 
 
 def test_http_client_init_headers_override_defaults_case_insensitively() -> None:

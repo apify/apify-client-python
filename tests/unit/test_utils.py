@@ -156,9 +156,7 @@ def test_check_not_negative_accepts_values_that_are_not_negative(value: int | ti
     ('value', 'message'),
     [
         pytest.param(-1, 'limit must not be negative, got -1', id='negative-int'),
-        pytest.param(
-            timedelta(seconds=-1), r'limit must not be negative, got -1 day, 23:59:59', id='negative-timedelta'
-        ),
+        pytest.param(timedelta(milliseconds=-500), r'limit must not be negative, got -0\.5s', id='negative-timedelta'),
     ],
 )
 def test_check_not_negative_rejects_a_negative_value(value: int | timedelta, message: str) -> None:

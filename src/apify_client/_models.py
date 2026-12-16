@@ -382,6 +382,18 @@ class ActorResource(BaseModel):
     """
     Whether the Actor is deprecated.
     """
+    is_listed: Annotated[bool | None, Field(examples=[True])] = None
+    """
+    Whether the Actor is listed in Apify Store. `null` while the listing is pending.
+    """
+    listed_at: Annotated[AwareDatetime | None, Field(examples=['2026-03-02T10:15:00.000Z'])] = None
+    """
+    The date and time the Actor was last listed in Apify Store. Follows the ISO 8601 format. Delisting the Actor doesn't clear this value.
+    """
+    delisted_at: Annotated[AwareDatetime | None, Field(examples=[None])] = None
+    """
+    The date and time the Actor was last delisted from Apify Store. Follows the ISO 8601 format. Listing the Actor again doesn't clear this value.
+    """
     deployment_key: Annotated[str | None, Field(examples=['ssh-rsa AAAA ...'])] = None
     """
     The Actor's public SSH key, used as a deployment key for private Git repositories. Returned only by the get Actor endpoint.

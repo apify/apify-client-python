@@ -18,6 +18,7 @@ from apify_client._resource_clients._resource_client import ResourceClient, Reso
 from apify_client._utils.http import validate_response
 from apify_client._utils.server_args import build_actor_standby
 from apify_client._utils.time import to_seconds
+from apify_client._utils.validation import check_not_negative
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Iterator
@@ -69,6 +70,7 @@ class TaskCollectionClient(ResourceClient):
         Returns:
             The list of available tasks matching the specified filters.
         """
+        check_not_negative(limit=limit, offset=offset)
         result = self._list(timeout=timeout, limit=limit, offset=offset, desc=desc)
         return validate_response(ListOfTasksResponse, result).data
 
@@ -98,6 +100,7 @@ class TaskCollectionClient(ResourceClient):
         Yields:
             The available tasks matching the specified filters.
         """
+        check_not_negative(limit=limit, offset=offset, chunk_size=chunk_size)
 
         def _callback(*, limit: int | None = None, offset: int | None = None) -> ListOfTasks:
             return self.list(limit=limit, offset=offset, desc=desc, timeout=timeout)
@@ -275,6 +278,7 @@ class TaskCollectionClientAsync(ResourceClientAsync):
         Returns:
             The list of available tasks matching the specified filters.
         """
+        check_not_negative(limit=limit, offset=offset)
         result = await self._list(timeout=timeout, limit=limit, offset=offset, desc=desc)
         return validate_response(ListOfTasksResponse, result).data
 
@@ -304,6 +308,7 @@ class TaskCollectionClientAsync(ResourceClientAsync):
         Yields:
             The available tasks matching the specified filters.
         """
+        check_not_negative(limit=limit, offset=offset, chunk_size=chunk_size)
 
         async def _callback(*, limit: int | None = None, offset: int | None = None) -> ListOfTasks:
             return await self.list(limit=limit, offset=offset, desc=desc, timeout=timeout)

@@ -18,6 +18,7 @@ from apify_client._streamed_log import StreamedLog, StreamedLogAsync, resolve_si
 from apify_client._utils.encoding import encode_key_value_store_record_value
 from apify_client._utils.http import response_to_dict, to_safe_id, validate_response
 from apify_client._utils.time import to_seconds
+from apify_client._utils.validation import check_not_negative
 
 if TYPE_CHECKING:
     import logging
@@ -538,6 +539,7 @@ class RunClient(ResourceClient):
         Yields:
             An item from the dataset.
         """
+        check_not_negative(limit=limit, offset=offset, chunk_size=chunk_size)
         page_size = chunk_size or DEFAULT_CHUNK_SIZE
         position = offset or 0
         end = position + limit if limit else None
@@ -1137,6 +1139,7 @@ class RunClientAsync(ResourceClientAsync):
         Yields:
             An item from the dataset.
         """
+        check_not_negative(limit=limit, offset=offset, chunk_size=chunk_size)
         page_size = chunk_size or DEFAULT_CHUNK_SIZE
         position = offset or 0
         end = position + limit if limit else None

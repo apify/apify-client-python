@@ -17,6 +17,7 @@ from apify_client._resource_clients._resource_client import ResourceClient, Reso
 from apify_client._utils.http import validate_response
 from apify_client._utils.server_args import build_actor_standby
 from apify_client._utils.time import to_seconds
+from apify_client._utils.validation import check_not_negative
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Iterator
@@ -71,6 +72,7 @@ class ActorCollectionClient(ResourceClient):
         Returns:
             The list of available Actors matching the specified filters.
         """
+        check_not_negative(limit=limit, offset=offset)
         result = self._list(timeout=timeout, my=my, limit=limit, offset=offset, desc=desc, sortBy=sort_by)
         return validate_response(ListOfActorsResponse, result).data
 
@@ -104,6 +106,7 @@ class ActorCollectionClient(ResourceClient):
         Yields:
             The Actors available to the user matching the specified filters.
         """
+        check_not_negative(limit=limit, offset=offset, chunk_size=chunk_size)
 
         def _callback(*, limit: int | None = None, offset: int | None = None) -> ListOfActors:
             return self.list(my=my, limit=limit, offset=offset, desc=desc, sort_by=sort_by, timeout=timeout)
@@ -307,6 +310,7 @@ class ActorCollectionClientAsync(ResourceClientAsync):
         Returns:
             The list of available Actors matching the specified filters.
         """
+        check_not_negative(limit=limit, offset=offset)
         result = await self._list(timeout=timeout, my=my, limit=limit, offset=offset, desc=desc, sortBy=sort_by)
         return validate_response(ListOfActorsResponse, result).data
 
@@ -340,6 +344,7 @@ class ActorCollectionClientAsync(ResourceClientAsync):
         Yields:
             The Actors available to the user matching the specified filters.
         """
+        check_not_negative(limit=limit, offset=offset, chunk_size=chunk_size)
 
         async def _callback(*, limit: int | None = None, offset: int | None = None) -> ListOfActors:
             return await self.list(my=my, limit=limit, offset=offset, desc=desc, sort_by=sort_by, timeout=timeout)

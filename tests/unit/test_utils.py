@@ -27,6 +27,7 @@ from apify_client._utils.http import (
     to_safe_id,
 )
 from apify_client._utils.try_import import FailedImport, try_import
+from apify_client._utils.validation import check_not_negative
 from apify_client.errors import ApifyApiError, InvalidResponseBodyError
 
 if TYPE_CHECKING:
@@ -134,6 +135,36 @@ def test_to_path_segment_rejects_degenerate_values(value: str) -> None:
     """An empty or dot value cannot address anything inside a path segment, so it is refused outright."""
     with pytest.raises(ValueError, match='cannot be used as a URL path segment'):
         to_path_segment(value)
+
+
+@pytest.mark.parametrize(
+    'value',
+    [
+        pytest.param(None, id='not-passed'),
+        pytest.param(0, id='zero-int'),
+        pytest.param(5, id='positive-int'),
+        pytest.param(timedelta(0), id='zero-timedelta'),
+        pytest.param(timedelta(seconds=5), id='positive-timedelta'),
+    ],
+)
+def test_check_not_negative_accepts_values_that_are_not_negative(value: int | timedelta | None) -> None:
+    """`None`, zero and positive values pass the check."""
+    check_not_negative(limit=value)
+
+
+@pytest.mark.parametrize(
+    ('value', 'message'),
+    [
+        pytest.param(-1, 'limit must not be negative, got -1', id='negative-int'),
+        pytest.param(
+            timedelta(seconds=-1), r'limit must not be negative, got -1 day, 23:59:59', id='negative-timedelta'
+        ),
+    ],
+)
+def test_check_not_negative_rejects_a_negative_value(value: int | timedelta, message: str) -> None:
+    """A negative value raises `ValueError` with the argument name and the value."""
+    with pytest.raises(ValueError, match=message):
+        check_not_negative(offset=0, limit=value)
 
 
 def test_encode_webhooks_to_base64() -> None:

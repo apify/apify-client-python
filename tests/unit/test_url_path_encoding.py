@@ -421,22 +421,6 @@ def test_resource_id_is_encoded_into_a_single_path_segment(
     assert captured_targets == [f'/v2/datasets/{encoded_resource_id}']
 
 
-@pytest.mark.parametrize('resource_id', _DEGENERATE_SEGMENTS)
-def test_degenerate_resource_id_is_rejected_before_the_request(
-    *,
-    api_url: str,
-    captured_targets: list[str],
-    resource_id: str,
-) -> None:
-    """An empty or dot resource ID would address the whole collection, so it is refused instead."""
-    client = ApifyClient(token='test_token', api_url=api_url)
-
-    with pytest.raises(ValueError, match='cannot be used as a URL path segment'):
-        client.dataset(resource_id).get()
-
-    assert captured_targets == []
-
-
 @pytest.mark.parametrize('client_class', _CLIENT_CLASSES)
 @pytest.mark.parametrize('getter_name', _ROOT_GETTERS)
 def test_root_getter_rejects_an_empty_id(

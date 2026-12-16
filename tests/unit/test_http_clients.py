@@ -237,7 +237,7 @@ _DURATION_OPTIONS = [
 @pytest.mark.parametrize('client_class', _CONSTRUCTED_CLIENT_CLASSES)
 def test_negative_max_retries_is_rejected_at_construction(client_class: Callable[..., object]) -> None:
     """A negative `max_retries` raises `ValueError` from the constructor, before any request is made."""
-    with pytest.raises(ValueError, match='max_retries must be a non-negative integer, got -1'):
+    with pytest.raises(ValueError, match='max_retries must not be negative, got -1'):
         client_class(max_retries=-1)
 
 

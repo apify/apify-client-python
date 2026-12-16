@@ -167,9 +167,8 @@ class ApifyClient:
             ImportError: If `compression` is `'brotli'` or `'zstd'` and the extra it needs is not installed, or, for
                 `'zstd'` on Python 3.14 and newer, if the Python build lacks zstd support.
         """
-        if max_retries < 0:
-            raise ValueError(f'max_retries must be a non-negative integer, got {max_retries}')
         check_not_negative(
+            max_retries=max_retries,
             min_delay_between_retries=min_delay_between_retries,
             timeout_short=timeout_short,
             timeout_medium=timeout_medium,
@@ -565,9 +564,8 @@ class ApifyClientAsync:
             ImportError: If `compression` is `'brotli'` or `'zstd'` and the extra it needs is not installed, or, for
                 `'zstd'` on Python 3.14 and newer, if the Python build lacks zstd support.
         """
-        if max_retries < 0:
-            raise ValueError(f'max_retries must be a non-negative integer, got {max_retries}')
         check_not_negative(
+            max_retries=max_retries,
             min_delay_between_retries=min_delay_between_retries,
             timeout_short=timeout_short,
             timeout_medium=timeout_medium,

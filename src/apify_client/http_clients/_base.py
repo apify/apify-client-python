@@ -157,9 +157,8 @@ class HttpClientBase:
         Raises:
             ValueError: If `max_retries`, `min_delay_between_retries`, or one of the timeouts is negative.
         """
-        if max_retries < 0:
-            raise ValueError(f'max_retries must be a non-negative integer, got {max_retries}')
         check_not_negative(
+            max_retries=max_retries,
             min_delay_between_retries=min_delay_between_retries,
             timeout_short=timeout_short,
             timeout_medium=timeout_medium,

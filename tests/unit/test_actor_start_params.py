@@ -297,3 +297,43 @@ async def test_actor_start_streams_file_like_input_async(httpserver: HTTPServer)
     assert captured_requests[0].headers['content-type'] == 'application/json'
     assert 'content-encoding' not in captured_requests[0].headers
     assert captured_requests[0].get_data() == _STREAMED_RUN_INPUT
+
+
+def test_actor_start_sends_no_body_for_missing_input_sync(httpserver: HTTPServer) -> None:
+    """A missing run input is sent as no body, also under a content type that is not JSON."""
+    captured_requests: list[Request] = []
+
+    def capture_request(request: Request) -> Response:
+        captured_requests.append(request)
+        return Response(response=json.dumps(_create_minimal_run_response()), status=200, mimetype='application/json')
+
+    httpserver.expect_request(f'/v2/actors/{_MOCKED_ACTOR_ID}/runs', method='POST').respond_with_handler(
+        capture_request
+    )
+    client = ApifyClient(token='test_token', api_url=httpserver.url_for('/').removesuffix('/'))
+
+    client.actor(_MOCKED_ACTOR_ID).start(content_type='text/plain')
+
+    assert len(captured_requests) == 1
+    assert captured_requests[0].headers['content-type'] == 'text/plain'
+    assert captured_requests[0].get_data() == b''
+
+
+async def test_actor_start_sends_no_body_for_missing_input_async(httpserver: HTTPServer) -> None:
+    """A missing run input is sent as no body, also under a content type that is not JSON."""
+    captured_requests: list[Request] = []
+
+    def capture_request(request: Request) -> Response:
+        captured_requests.append(request)
+        return Response(response=json.dumps(_create_minimal_run_response()), status=200, mimetype='application/json')
+
+    httpserver.expect_request(f'/v2/actors/{_MOCKED_ACTOR_ID}/runs', method='POST').respond_with_handler(
+        capture_request
+    )
+    client = ApifyClientAsync(token='test_token', api_url=httpserver.url_for('/').removesuffix('/'))
+
+    await client.actor(_MOCKED_ACTOR_ID).start(content_type='text/plain')
+
+    assert len(captured_requests) == 1
+    assert captured_requests[0].headers['content-type'] == 'text/plain'
+    assert captured_requests[0].get_data() == b''

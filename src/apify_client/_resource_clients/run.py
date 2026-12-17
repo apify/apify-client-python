@@ -198,7 +198,8 @@ class RunClient(ResourceClient):
         Returns:
             The Actor run data.
         """
-        run_input, content_type = encode_key_value_store_record_value(run_input, content_type=content_type)
+        if run_input is not None:
+            run_input, content_type = encode_key_value_store_record_value(run_input, content_type=content_type)
 
         safe_target_actor_id = to_safe_id(target_actor_id)
 
@@ -207,7 +208,7 @@ class RunClient(ResourceClient):
         response = self._http_client.call(
             url=self._build_url('metamorph'),
             method='POST',
-            headers={'content-type': content_type},
+            headers={'content-type': content_type} if content_type else None,
             data=run_input,
             params=request_params,
             timeout=timeout,
@@ -794,7 +795,8 @@ class RunClientAsync(ResourceClientAsync):
         Returns:
             The Actor run data.
         """
-        run_input, content_type = encode_key_value_store_record_value(run_input, content_type=content_type)
+        if run_input is not None:
+            run_input, content_type = encode_key_value_store_record_value(run_input, content_type=content_type)
 
         safe_target_actor_id = to_safe_id(target_actor_id)
 
@@ -806,7 +808,7 @@ class RunClientAsync(ResourceClientAsync):
         response = await self._http_client.call(
             url=self._build_url('metamorph'),
             method='POST',
-            headers={'content-type': content_type},
+            headers={'content-type': content_type} if content_type else None,
             data=run_input,
             params=request_params,
             timeout=timeout,

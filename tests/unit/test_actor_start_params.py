@@ -299,8 +299,15 @@ async def test_actor_start_streams_file_like_input_async(httpserver: HTTPServer)
     assert captured_requests[0].get_data() == _STREAMED_RUN_INPUT
 
 
-def test_actor_start_sends_no_body_for_missing_input_sync(httpserver: HTTPServer) -> None:
-    """A missing run input is sent as no body, also under a content type that is not JSON."""
+@pytest.mark.parametrize(
+    'content_type',
+    [
+        pytest.param(None, id='no-content-type'),
+        pytest.param('text/plain', id='non-json-content-type'),
+    ],
+)
+def test_actor_start_sends_no_body_for_missing_input_sync(httpserver: HTTPServer, content_type: str | None) -> None:
+    """A missing run input is sent as no body, with a `Content-Type` header only when one is passed."""
     captured_requests: list[Request] = []
 
     def capture_request(request: Request) -> Response:
@@ -312,15 +319,24 @@ def test_actor_start_sends_no_body_for_missing_input_sync(httpserver: HTTPServer
     )
     client = ApifyClient(token='test_token', api_url=httpserver.url_for('/').removesuffix('/'))
 
-    client.actor(_MOCKED_ACTOR_ID).start(content_type='text/plain')
+    client.actor(_MOCKED_ACTOR_ID).start(content_type=content_type)
 
     assert len(captured_requests) == 1
-    assert captured_requests[0].headers['content-type'] == 'text/plain'
+    assert captured_requests[0].headers.get('content-type') == content_type
     assert captured_requests[0].get_data() == b''
 
 
-async def test_actor_start_sends_no_body_for_missing_input_async(httpserver: HTTPServer) -> None:
-    """A missing run input is sent as no body, also under a content type that is not JSON."""
+@pytest.mark.parametrize(
+    'content_type',
+    [
+        pytest.param(None, id='no-content-type'),
+        pytest.param('text/plain', id='non-json-content-type'),
+    ],
+)
+async def test_actor_start_sends_no_body_for_missing_input_async(
+    httpserver: HTTPServer, content_type: str | None
+) -> None:
+    """A missing run input is sent as no body, with a `Content-Type` header only when one is passed."""
     captured_requests: list[Request] = []
 
     def capture_request(request: Request) -> Response:
@@ -332,8 +348,8 @@ async def test_actor_start_sends_no_body_for_missing_input_async(httpserver: HTT
     )
     client = ApifyClientAsync(token='test_token', api_url=httpserver.url_for('/').removesuffix('/'))
 
-    await client.actor(_MOCKED_ACTOR_ID).start(content_type='text/plain')
+    await client.actor(_MOCKED_ACTOR_ID).start(content_type=content_type)
 
     assert len(captured_requests) == 1
-    assert captured_requests[0].headers['content-type'] == 'text/plain'
+    assert captured_requests[0].headers.get('content-type') == content_type
     assert captured_requests[0].get_data() == b''

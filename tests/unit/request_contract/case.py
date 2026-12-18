@@ -79,9 +79,6 @@ class RequestCase:
     deprecated: bool = False
     """Whether the call uses a deprecated method or argument and must emit a `DeprecationWarning`."""
 
-    known_bug: str | None = None
-    """A known bug that makes the case fail, which marks it as a strict `xfail`. Remove it with the fix."""
-
 
 def ok(data: Any) -> StubResponse:
     """Return a 200 response with `data` wrapped in the API envelope."""

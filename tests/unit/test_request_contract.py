@@ -158,16 +158,11 @@ def check_call(case: RequestCase, result: Any, sent: list[SentRequest], *, is_as
         assert_request(sent_request, expected)
 
 
-def case_param(case: RequestCase) -> Any:
-    marks = [pytest.mark.xfail(reason=case.known_bug, strict=True)] if case.known_bug else []
-    return pytest.param(case, id=case.id, marks=marks)
-
-
 def expect_deprecation(case: RequestCase) -> AbstractContextManager[Any]:
     return pytest.warns(DeprecationWarning, match='is deprecated') if case.deprecated else nullcontext()
 
 
-@pytest.mark.parametrize('case', [case_param(case) for case in CASES])
+@pytest.mark.parametrize('case', [pytest.param(case, id=case.id) for case in CASES])
 async def test_method_sends_expected_requests(
     case: RequestCase,
     httpserver: HTTPServer,

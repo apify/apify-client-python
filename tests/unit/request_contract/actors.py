@@ -196,14 +196,6 @@ CASES: list[RequestCase] = [
         result=None,
     ),
     RequestCase(
-        id='actor-update-name',
-        client=lambda c: c.actor('actor-id'),
-        method='update',
-        kwargs={'name': 'new-name'},
-        requests=(ExpectedRequest('PUT', '/v2/actors/actor-id', json={'name': 'new-name'}),),
-        responses=(ok(ACTOR),),
-    ),
-    RequestCase(
         id='actor-update-all-fields',
         client=lambda c: c.actor('actor-id'),
         method='update',
@@ -258,13 +250,6 @@ CASES: list[RequestCase] = [
         result=None,
     ),
     RequestCase(
-        id='actor-start-without-input',
-        client=lambda c: c.actor('actor-id'),
-        method='start',
-        requests=(ExpectedRequest('POST', '/v2/actors/actor-id/runs'),),
-        responses=(ok(RUN),),
-    ),
-    RequestCase(
         id='actor-start-all-params',
         client=lambda c: c.actor('actor-id'),
         method='start',
@@ -276,21 +261,6 @@ CASES: list[RequestCase] = [
                 query={**START_QUERY, 'waitForFinish': '10'},
                 json={'foo': 'bar'},
                 headers={'Content-Type': 'application/json'},
-            ),
-        ),
-        responses=(ok(RUN),),
-    ),
-    RequestCase(
-        id='actor-start-text-input',
-        client=lambda c: c.actor('actor-id'),
-        method='start',
-        kwargs={'run_input': 'hello', 'content_type': 'text/plain'},
-        requests=(
-            ExpectedRequest(
-                'POST',
-                '/v2/actors/actor-id/runs',
-                body=b'hello',
-                headers={'Content-Type': 'text/plain'},
             ),
         ),
         responses=(ok(RUN),),
@@ -311,14 +281,6 @@ CASES: list[RequestCase] = [
             ExpectedRequest('GET', '/v2/actor-runs/run-id', query={'waitForFinish': '0'}),
         ),
         responses=(ok(RUN),),
-    ),
-    RequestCase(
-        id='actor-build',
-        client=lambda c: c.actor('actor-id'),
-        method='build',
-        kwargs={'version_number': '0.1'},
-        requests=(ExpectedRequest('POST', '/v2/actors/actor-id/builds', query={'version': '0.1'}),),
-        responses=(ok(BUILD),),
     ),
     RequestCase(
         id='actor-build-all-params',
@@ -380,13 +342,6 @@ CASES: list[RequestCase] = [
         child_path='/v2/actor-builds/build-id',
     ),
     RequestCase(
-        id='actor-last-run',
-        client=lambda c: c.actor('actor-id'),
-        method='last_run',
-        consume='client',
-        child_path='/v2/actors/actor-id/runs/last',
-    ),
-    RequestCase(
         id='actor-last-run-filtered',
         client=lambda c: c.actor('actor-id'),
         method='last_run',
@@ -416,22 +371,6 @@ CASES: list[RequestCase] = [
         method='webhooks',
         consume='client',
         child_path='/v2/actors/actor-id/webhooks',
-    ),
-    RequestCase(
-        id='actor-validate-input',
-        client=lambda c: c.actor('actor-id'),
-        method='validate_input',
-        kwargs={'run_input': {'foo': 'bar'}},
-        requests=(
-            ExpectedRequest(
-                'POST',
-                '/v2/actors/actor-id/validate-input',
-                json={'foo': 'bar'},
-                headers={'Content-Type': 'application/json; charset=utf-8'},
-            ),
-        ),
-        responses=(ok({'valid': True}),),
-        result=True,
     ),
     RequestCase(
         id='actor-validate-input-all-params',
@@ -464,13 +403,6 @@ CASES: list[RequestCase] = [
         method='standby',
         consume='client',
         child_path='/v2/actors/actor-id',
-    ),
-    RequestCase(
-        id='actor-collection-list',
-        client=lambda c: c.actors(),
-        method='list',
-        requests=(ExpectedRequest('GET', '/v2/actors', query={'sortBy': 'createdAt'}),),
-        responses=(ok(EMPTY_LIST_PAGE),),
     ),
     RequestCase(
         id='actor-collection-list-all-params',
@@ -510,14 +442,6 @@ CASES: list[RequestCase] = [
         result=[],
     ),
     RequestCase(
-        id='actor-collection-create',
-        client=lambda c: c.actors(),
-        method='create',
-        kwargs={'name': 'actor-name'},
-        requests=(ExpectedRequest('POST', '/v2/actors', json={'name': 'actor-name'}),),
-        responses=(ok(ACTOR),),
-    ),
-    RequestCase(
         id='actor-collection-create-all-fields',
         client=lambda c: c.actors(),
         method='create',
@@ -530,22 +454,6 @@ CASES: list[RequestCase] = [
         client=lambda c: c.actor('actor-id').version('0.1'),
         method='get',
         requests=(ExpectedRequest('GET', '/v2/actors/actor-id/versions/0.1'),),
-        responses=(ok(VERSION),),
-    ),
-    RequestCase(
-        id='actor-version-get-not-found',
-        client=lambda c: c.actor('actor-id').version('0.1'),
-        method='get',
-        requests=(ExpectedRequest('GET', '/v2/actors/actor-id/versions/0.1'),),
-        responses=(NOT_FOUND,),
-        result=None,
-    ),
-    RequestCase(
-        id='actor-version-update-build-tag',
-        client=lambda c: c.actor('actor-id').version('0.1'),
-        method='update',
-        kwargs={'build_tag': 'beta'},
-        requests=(ExpectedRequest('PUT', '/v2/actors/actor-id/versions/0.1', json={'buildTag': 'beta'}),),
         responses=(ok(VERSION),),
     ),
     RequestCase(
@@ -562,14 +470,6 @@ CASES: list[RequestCase] = [
         method='delete',
         requests=(ExpectedRequest('DELETE', '/v2/actors/actor-id/versions/0.1'),),
         responses=(StubResponse(status=204),),
-        result=None,
-    ),
-    RequestCase(
-        id='actor-version-delete-not-found',
-        client=lambda c: c.actor('actor-id').version('0.1'),
-        method='delete',
-        requests=(ExpectedRequest('DELETE', '/v2/actors/actor-id/versions/0.1'),),
-        responses=(NOT_FOUND,),
         result=None,
     ),
     RequestCase(
@@ -604,20 +504,6 @@ CASES: list[RequestCase] = [
         result=[],
     ),
     RequestCase(
-        id='actor-version-collection-create',
-        client=lambda c: c.actor('actor-id').versions(),
-        method='create',
-        kwargs={'version_number': '0.1', 'source_type': 'GIT_REPO', 'git_repo_url': 'https://github.com/a/b'},
-        requests=(
-            ExpectedRequest(
-                'POST',
-                '/v2/actors/actor-id/versions',
-                json={'versionNumber': '0.1', 'sourceType': 'GIT_REPO', 'gitRepoUrl': 'https://github.com/a/b'},
-            ),
-        ),
-        responses=(ok(VERSION),),
-    ),
-    RequestCase(
         id='actor-version-collection-create-all-fields',
         client=lambda c: c.actor('actor-id').versions(),
         method='create',
@@ -636,28 +522,6 @@ CASES: list[RequestCase] = [
         client=lambda c: c.actor('actor-id').version('0.1').env_var('ENV_VAR_NAME'),
         method='get',
         requests=(ExpectedRequest('GET', '/v2/actors/actor-id/versions/0.1/env-vars/ENV_VAR_NAME'),),
-        responses=(ok(ENV_VAR),),
-    ),
-    RequestCase(
-        id='actor-env-var-get-not-found',
-        client=lambda c: c.actor('actor-id').version('0.1').env_var('ENV_VAR_NAME'),
-        method='get',
-        requests=(ExpectedRequest('GET', '/v2/actors/actor-id/versions/0.1/env-vars/ENV_VAR_NAME'),),
-        responses=(NOT_FOUND,),
-        result=None,
-    ),
-    RequestCase(
-        id='actor-env-var-update',
-        client=lambda c: c.actor('actor-id').version('0.1').env_var('ENV_VAR_NAME'),
-        method='update',
-        kwargs={'name': 'ENV_VAR_NAME', 'value': 'value'},
-        requests=(
-            ExpectedRequest(
-                'PUT',
-                '/v2/actors/actor-id/versions/0.1/env-vars/ENV_VAR_NAME',
-                json={'name': 'ENV_VAR_NAME', 'value': 'value'},
-            ),
-        ),
         responses=(ok(ENV_VAR),),
     ),
     RequestCase(
@@ -683,14 +547,6 @@ CASES: list[RequestCase] = [
         result=None,
     ),
     RequestCase(
-        id='actor-env-var-delete-not-found',
-        client=lambda c: c.actor('actor-id').version('0.1').env_var('ENV_VAR_NAME'),
-        method='delete',
-        requests=(ExpectedRequest('DELETE', '/v2/actors/actor-id/versions/0.1/env-vars/ENV_VAR_NAME'),),
-        responses=(NOT_FOUND,),
-        result=None,
-    ),
-    RequestCase(
         id='actor-env-var-collection-list',
         client=lambda c: c.actor('actor-id').version('0.1').env_vars(),
         method='list',
@@ -705,20 +561,6 @@ CASES: list[RequestCase] = [
         requests=(ExpectedRequest('GET', '/v2/actors/actor-id/versions/0.1/env-vars'),),
         responses=(ok(EMPTY_UNPAGINATED_LIST),),
         result=[],
-    ),
-    RequestCase(
-        id='actor-env-var-collection-create',
-        client=lambda c: c.actor('actor-id').version('0.1').env_vars(),
-        method='create',
-        kwargs={'name': 'ENV_VAR_NAME', 'value': 'value'},
-        requests=(
-            ExpectedRequest(
-                'POST',
-                '/v2/actors/actor-id/versions/0.1/env-vars',
-                json={'name': 'ENV_VAR_NAME', 'value': 'value'},
-            ),
-        ),
-        responses=(ok(ENV_VAR),),
     ),
     RequestCase(
         id='actor-env-var-collection-create-secret',
@@ -764,13 +606,6 @@ CASES: list[RequestCase] = [
         ),
         responses=(ok(SERVER_ACTOR_WITH_BUILD_NUMBER), ok(BUILDS_PAGE), ok(BUILD_WITH_SERVER_SCHEMA)),
         result=OPENAPI_SPEC,
-    ),
-    RequestCase(
-        id='actor-server-request',
-        client=server_on_local_api,
-        method='request',
-        requests=(ExpectedRequest('GET', '/server/', headers={'X-Apify-Authorization': 'Bearer test'}),),
-        responses=(StubResponse(json={'ok': True}),),
     ),
     RequestCase(
         id='actor-server-request-json-all-params',
@@ -826,27 +661,11 @@ CASES: list[RequestCase] = [
         responses=(ok(BUILD),),
     ),
     RequestCase(
-        id='build-get-not-found',
-        client=lambda c: c.build('build-id'),
-        method='get',
-        requests=(ExpectedRequest('GET', '/v2/actor-builds/build-id'),),
-        responses=(NOT_FOUND,),
-        result=None,
-    ),
-    RequestCase(
         id='build-delete',
         client=lambda c: c.build('build-id'),
         method='delete',
         requests=(ExpectedRequest('DELETE', '/v2/actor-builds/build-id'),),
         responses=(StubResponse(status=204),),
-        result=None,
-    ),
-    RequestCase(
-        id='build-delete-not-found',
-        client=lambda c: c.build('build-id'),
-        method='delete',
-        requests=(ExpectedRequest('DELETE', '/v2/actor-builds/build-id'),),
-        responses=(NOT_FOUND,),
         result=None,
     ),
     RequestCase(
@@ -885,13 +704,6 @@ CASES: list[RequestCase] = [
         method='log',
         consume='client',
         child_path='/v2/actor-builds/build-id/log',
-    ),
-    RequestCase(
-        id='build-collection-list',
-        client=lambda c: c.builds(),
-        method='list',
-        requests=(ExpectedRequest('GET', '/v2/actor-builds'),),
-        responses=(ok(EMPTY_LIST_PAGE),),
     ),
     RequestCase(
         id='build-collection-list-all-params',

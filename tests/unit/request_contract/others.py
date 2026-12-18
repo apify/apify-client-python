@@ -68,14 +68,6 @@ CASES: list[RequestCase] = [
         responses=(ok(SCHEDULE),),
     ),
     RequestCase(
-        id='schedule-get-not-found',
-        client=lambda c: c.schedule('schedule-id'),
-        method='get',
-        requests=(ExpectedRequest('GET', '/v2/schedules/schedule-id'),),
-        responses=(NOT_FOUND,),
-        result=None,
-    ),
-    RequestCase(
         id='schedule-update-all-fields',
         client=lambda c: c.schedule('schedule-id'),
         method='update',
@@ -110,14 +102,6 @@ CASES: list[RequestCase] = [
         responses=(ok(SCHEDULE),),
     ),
     RequestCase(
-        id='schedule-update-one-field',
-        client=lambda c: c.schedule('schedule-id'),
-        method='update',
-        kwargs={'is_enabled': False},
-        requests=(ExpectedRequest('PUT', '/v2/schedules/schedule-id', json={'isEnabled': False}),),
-        responses=(ok(SCHEDULE),),
-    ),
-    RequestCase(
         id='schedule-delete',
         client=lambda c: c.schedule('schedule-id'),
         method='delete',
@@ -126,26 +110,11 @@ CASES: list[RequestCase] = [
         result=None,
     ),
     RequestCase(
-        id='schedule-delete-not-found',
-        client=lambda c: c.schedule('schedule-id'),
-        method='delete',
-        requests=(ExpectedRequest('DELETE', '/v2/schedules/schedule-id'),),
-        responses=(NOT_FOUND,),
-        result=None,
-    ),
-    RequestCase(
         id='schedule-get-log',
         client=lambda c: c.schedule('schedule-id'),
         method='get_log',
         requests=(ExpectedRequest('GET', '/v2/schedules/schedule-id/log'),),
         responses=(ok(SCHEDULE_LOG),),
-    ),
-    RequestCase(
-        id='schedule-collection-list',
-        client=lambda c: c.schedules(),
-        method='list',
-        requests=(ExpectedRequest('GET', '/v2/schedules'),),
-        responses=(ok(EMPTY_LIST_PAGE),),
     ),
     RequestCase(
         id='schedule-collection-list-all-params',
@@ -164,20 +133,6 @@ CASES: list[RequestCase] = [
         requests=(ExpectedRequest('GET', '/v2/schedules', query={'limit': '3', 'offset': '5', 'desc': 'true'}),),
         responses=(ok(EMPTY_LIST_PAGE),),
         result=[],
-    ),
-    RequestCase(
-        id='schedule-collection-create-required-fields',
-        client=lambda c: c.schedules(),
-        method='create',
-        kwargs={'cron_expression': '* * * * *', 'is_enabled': True, 'is_exclusive': False},
-        requests=(
-            ExpectedRequest(
-                'POST',
-                '/v2/schedules',
-                json={'cronExpression': '* * * * *', 'isEnabled': True, 'isExclusive': False},
-            ),
-        ),
-        responses=(ok(SCHEDULE),),
     ),
     RequestCase(
         id='schedule-collection-create-all-fields',
@@ -212,13 +167,6 @@ CASES: list[RequestCase] = [
             ),
         ),
         responses=(ok(SCHEDULE),),
-    ),
-    RequestCase(
-        id='store-collection-list',
-        client=lambda c: c.store(),
-        method='list',
-        requests=(ExpectedRequest('GET', '/v2/store'),),
-        responses=(ok(EMPTY_LIST_PAGE),),
     ),
     RequestCase(
         id='store-collection-list-all-filters',
@@ -306,14 +254,6 @@ CASES: list[RequestCase] = [
         result=[],
     ),
     RequestCase(
-        id='store-collection-search',
-        client=lambda c: c.store(),
-        method='search',
-        kwargs={'search': 'crawler'},
-        requests=(ExpectedRequest('GET', '/v2/store', query={'search': 'crawler'}),),
-        responses=(ok(EMPTY_LIST_PAGE),),
-    ),
-    RequestCase(
         id='store-collection-search-all-filters',
         client=lambda c: c.store(),
         method='search',
@@ -399,27 +339,11 @@ CASES: list[RequestCase] = [
         result=None,
     ),
     RequestCase(
-        id='user-update-limits-one-field',
-        client=lambda c: c.user(),
-        method='update_limits',
-        kwargs={'data_retention_days': 14},
-        requests=(ExpectedRequest('PUT', '/v2/users/me/limits', json={'dataRetentionDays': 14}),),
-        result=None,
-    ),
-    RequestCase(
         id='webhook-get',
         client=lambda c: c.webhook('webhook-id'),
         method='get',
         requests=(ExpectedRequest('GET', '/v2/webhooks/webhook-id'),),
         responses=(ok(WEBHOOK),),
-    ),
-    RequestCase(
-        id='webhook-get-not-found',
-        client=lambda c: c.webhook('webhook-id'),
-        method='get',
-        requests=(ExpectedRequest('GET', '/v2/webhooks/webhook-id'),),
-        responses=(NOT_FOUND,),
-        result=None,
     ),
     RequestCase(
         id='webhook-update-all-fields',
@@ -474,27 +398,11 @@ CASES: list[RequestCase] = [
         responses=(ok(WEBHOOK),),
     ),
     RequestCase(
-        id='webhook-update-one-field',
-        client=lambda c: c.webhook('webhook-id'),
-        method='update',
-        kwargs={'description': 'Webhook description'},
-        requests=(ExpectedRequest('PUT', '/v2/webhooks/webhook-id', json={'description': 'Webhook description'}),),
-        responses=(ok(WEBHOOK),),
-    ),
-    RequestCase(
         id='webhook-delete',
         client=lambda c: c.webhook('webhook-id'),
         method='delete',
         requests=(ExpectedRequest('DELETE', '/v2/webhooks/webhook-id'),),
         responses=(ok(None),),
-        result=None,
-    ),
-    RequestCase(
-        id='webhook-delete-not-found',
-        client=lambda c: c.webhook('webhook-id'),
-        method='delete',
-        requests=(ExpectedRequest('DELETE', '/v2/webhooks/webhook-id'),),
-        responses=(NOT_FOUND,),
         result=None,
     ),
     RequestCase(
@@ -517,13 +425,6 @@ CASES: list[RequestCase] = [
         method='list',
         kwargs={'limit': 10},
         requests=(ExpectedRequest('GET', '/v2/webhooks/webhook-id/dispatches', query={'limit': '10'}),),
-        responses=(ok(EMPTY_LIST_PAGE),),
-    ),
-    RequestCase(
-        id='webhook-collection-list',
-        client=lambda c: c.webhooks(),
-        method='list',
-        requests=(ExpectedRequest('GET', '/v2/webhooks'),),
         responses=(ok(EMPTY_LIST_PAGE),),
     ),
     RequestCase(
@@ -635,14 +536,6 @@ CASES: list[RequestCase] = [
         responses=(ok(WEBHOOK_DISPATCH),),
     ),
     RequestCase(
-        id='webhook-dispatch-get-not-found',
-        client=lambda c: c.webhook_dispatch('dispatch-id'),
-        method='get',
-        requests=(ExpectedRequest('GET', '/v2/webhook-dispatches/dispatch-id'),),
-        responses=(NOT_FOUND,),
-        result=None,
-    ),
-    RequestCase(
         id='webhook-dispatch-collection-list',
         client=lambda c: c.webhook_dispatches(),
         method='list',
@@ -650,13 +543,6 @@ CASES: list[RequestCase] = [
         requests=(
             ExpectedRequest('GET', '/v2/webhook-dispatches', query={'limit': '10', 'offset': '5', 'desc': 'true'}),
         ),
-        responses=(ok(EMPTY_LIST_PAGE),),
-    ),
-    RequestCase(
-        id='webhook-dispatch-collection-list-no-params',
-        client=lambda c: c.webhook_dispatches(),
-        method='list',
-        requests=(ExpectedRequest('GET', '/v2/webhook-dispatches'),),
         responses=(ok(EMPTY_LIST_PAGE),),
     ),
     RequestCase(

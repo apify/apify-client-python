@@ -41,7 +41,7 @@ def test_example(httpserver: HTTPServer, sync_client: ApifyClient) -> None:
 
 ### Request contract
 
-`test_request_contract.py` runs a table of cases from `request_contract/`. Each case calls one resource client method with both `ApifyClient` and `ApifyClientAsync`, and checks the exact method, path, query, and body of every request it sends, and that both clients pass the same timeouts. Meta tests require a case for every public method and every parameter. A new method or parameter needs a case, or an entry in `EXCLUDED_METHODS` or `EXCLUDED_PARAMS` that names the test covering it. A case that fails on a known bug sets `known_bug`, which marks it as a strict `xfail` until the fix.
+`test_request_contract.py` runs a table of cases from `request_contract/`. Each case calls one resource client method with both `ApifyClient` and `ApifyClientAsync`, and checks the exact method, path, query, and body of every request it sends, and that both clients pass the same timeouts. Meta tests require a case for every public method and every parameter. A new method or parameter needs a case, or an entry in `EXCLUDED_METHODS` or `EXCLUDED_PARAMS` that names the test covering it.
 
 ## Integration tests
 
@@ -61,10 +61,6 @@ uv run poe integration-tests
 ```
 
 To run them against a different Apify API environment, also set `APIFY_INTEGRATION_TESTS_API_URL`.
-
-### Undeclared response fields
-
-The OpenAPI specification can lag behind the API, so a response can have fields that the generated models don't declare. Pydantic keeps them in `model_extra`, where nothing else notices them. An autouse fixture checks every parsed response and emits an `UnknownResponseFieldWarning` that names each such field as `Model.field`. The pytest warnings summary lists them at the end of the run. To fail the run on them instead, add `-W error::tests.integration.conftest.UnknownResponseFieldWarning`.
 
 ### Integration test fixtures
 

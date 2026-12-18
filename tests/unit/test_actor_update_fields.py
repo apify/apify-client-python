@@ -54,24 +54,6 @@ _EXPECTED_BODY = {
     },
 }
 
-_PRICING_INFOS = [
-    {
-        'pricingModel': 'FREE',
-        'apifyMarginPercentage': 0.2,
-        'createdAt': '2026-08-01T10:00:00.000Z',
-        'startedAt': '2026-08-02T10:00:00.000Z',
-    }
-]
-
-_EXPECTED_PRICING_INFOS = [
-    {
-        'pricingModel': 'FREE',
-        'apifyMarginPercentage': 0.2,
-        'createdAt': '2026-08-01T10:00:00Z',
-        'startedAt': '2026-08-02T10:00:00Z',
-    }
-]
-
 
 def capture(captured: list[Request]) -> Callable[[Request], Response]:
     def handler(request: Request) -> Response:
@@ -241,6 +223,25 @@ async def test_update_sends_null_to_remove_tagged_build_async(
 
     assert len(captured) == 1
     assert json.loads(captured[0].get_data()) == {'taggedBuilds': {'beta': None}}
+
+
+_PRICING_INFOS = [
+    {
+        'pricingModel': 'FREE',
+        'apifyMarginPercentage': 0.2,
+        'createdAt': '2026-08-01T10:00:00.000Z',
+        'startedAt': '2026-08-02T10:00:00.000Z',
+    }
+]
+
+_EXPECTED_PRICING_INFOS = [
+    {
+        'pricingModel': 'FREE',
+        'apifyMarginPercentage': 0.2,
+        'createdAt': '2026-08-01T10:00:00Z',
+        'startedAt': '2026-08-02T10:00:00Z',
+    }
+]
 
 
 def test_update_sends_pricing_info_datetimes_in_iso_format(httpserver: HTTPServer, sync_client: ApifyClient) -> None:

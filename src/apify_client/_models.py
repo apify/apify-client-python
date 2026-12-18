@@ -4922,6 +4922,29 @@ class UsageItem(BaseModel):
 
 
 @docs_group('Models')
+class UserIdentity(BaseModel):
+    model_config = ConfigDict(
+        extra='allow',
+        populate_by_name=True,
+        alias_generator=to_camel,
+    )
+    id: Annotated[str, Field(examples=['YiKoxjkaS9gjGTqhF'])]
+    """
+    ID of the user account that the token acts for.
+    """
+
+
+@docs_group('Models')
+class UserIdentityResponse(BaseModel):
+    model_config = ConfigDict(
+        extra='allow',
+        populate_by_name=True,
+        alias_generator=to_camel,
+    )
+    data: UserIdentity
+
+
+@docs_group('Models')
 class UserPlan(BaseModel):
     model_config = ConfigDict(
         extra='allow',

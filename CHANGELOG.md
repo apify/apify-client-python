@@ -11,6 +11,7 @@ All notable changes to this project will be documented in this file.
 - Keep `None` values of `task_input` in task update and create ([#1292](https://github.com/apify/apify-client-python/pull/1292)) ([748f96d](https://github.com/apify/apify-client-python/commit/748f96da40c508820ebd41ed8c19ce853982df60)) by [@youdie006](https://github.com/youdie006)
 - Validate resource IDs when a resource client is created ([#1296](https://github.com/apify/apify-client-python/pull/1296)) ([ee1ca12](https://github.com/apify/apify-client-python/commit/ee1ca121430f84b8d23a276f86f9ee7a425cbe38)) by [@cobanfurkanx](https://github.com/cobanfurkanx), closes [#1178](https://github.com/apify/apify-client-python/issues/1178)
 - Reject negative pagination arguments and client timeouts ([#1298](https://github.com/apify/apify-client-python/pull/1298)) ([2946e99](https://github.com/apify/apify-client-python/commit/2946e99a9b365696a8c5cdf0d9f3fa0ffbc6a5f6)) by [@vdusek](https://github.com/vdusek), closes [#1178](https://github.com/apify/apify-client-python/issues/1178)
+- Send no body for a missing run input ([#1299](https://github.com/apify/apify-client-python/pull/1299)) ([76bb719](https://github.com/apify/apify-client-python/commit/76bb719ddf2b1b1ee94323369d062dd21906621e)) by [@barjin](https://github.com/barjin)
 
 <!-- git-cliff-unreleased-end -->
 

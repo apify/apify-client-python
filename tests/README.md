@@ -58,6 +58,10 @@ uv run poe integration-tests
 
 To run them against a different Apify API environment, also set `APIFY_INTEGRATION_TESTS_API_URL`.
 
+### Undeclared response fields
+
+The OpenAPI specification can lag behind the API, so a response can have fields that the generated models don't declare. Pydantic keeps them in `model_extra`, where nothing else notices them. An autouse fixture checks every parsed response and emits an `UnknownResponseFieldWarning` that names each such field as `Model.field`. The pytest warnings summary lists them at the end of the run. To fail the run on them instead, add `-W error::tests.integration.conftest.UnknownResponseFieldWarning`.
+
 ### Integration test fixtures
 
 - `client`: an `ApifyClient` or `ApifyClientAsync` for the main test user. Each test that uses it runs four times, once for each combination of sync or async client and `impit` or `httpx2` transport.

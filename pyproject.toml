@@ -217,6 +217,11 @@ include = ["docs/**/*.py", "website/**/*.py"]
 [tool.ty.overrides.rules]
 import-not-found = "ignore"
 
+[tool.coverage.run]
+branch = true
+# Imported only under `TYPE_CHECKING`, so they never run.
+omit = ["src/apify_client/_typeddicts.py", "src/apify_client/types.py"]
+
 [tool.coverage.report]
 exclude_lines = ["pragma: no cover", "if TYPE_CHECKING:", "assert_never()"]
 

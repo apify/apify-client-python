@@ -140,6 +140,7 @@ _REBUILT_RESPONSE_WRAPPERS = (
     'ListOfStoreActorsResponse',
     'ListOfTasksResponse',
     'ListOfVersionsResponse',
+    'ListOfWebhookDispatchesResponse',
     'ListOfWebhooksResponse',
 )
 

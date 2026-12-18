@@ -50,6 +50,7 @@ from apify_client._resource_clients._resource_client import ResourceClient, Reso
 from apify_client._utils.errors import catch_not_found_or_throw
 from apify_client._utils.http import response_to_dict, to_path_segment, validate_response
 from apify_client._utils.time import to_seconds
+from apify_client._utils.validation import check_not_negative
 from apify_client.errors import ApifyApiError
 
 if TYPE_CHECKING:
@@ -223,6 +224,7 @@ class RequestQueueClient(ResourceClient):
         Returns:
             The desired number of requests from the beginning of the queue.
         """
+        check_not_negative(limit=limit)
         request_params = self._build_params(limit=limit, clientKey=self.client_key)
 
         response = self._http_client.call(
@@ -254,6 +256,7 @@ class RequestQueueClient(ResourceClient):
         Returns:
             The desired number of locked requests from the beginning of the queue.
         """
+        check_not_negative(limit=limit)
         request_params = self._build_params(
             lockSecs=to_seconds(lock_duration, as_int=True),
             limit=limit,
@@ -625,6 +628,7 @@ class RequestQueueClient(ResourceClient):
             timeout: Timeout for the API HTTP request.
             cursor: A token returned in previous API response, to continue listing next page of requests
         """
+        check_not_negative(limit=limit)
         request_params = self._build_params(
             limit=limit,
             filter=','.join(filter) if filter else None,
@@ -669,6 +673,7 @@ class RequestQueueClient(ResourceClient):
         Yields:
             A request from the queue.
         """
+        check_not_negative(limit=limit, chunk_size=chunk_size)
 
         def _callback(*, cursor: str | None = None, limit: int | None = None) -> ListOfRequests:
             return self.list_requests(limit=limit, filter=filter, cursor=cursor, timeout=timeout)
@@ -794,6 +799,7 @@ class RequestQueueClientAsync(ResourceClientAsync):
         Returns:
             The desired number of requests from the beginning of the queue.
         """
+        check_not_negative(limit=limit)
         request_params = self._build_params(limit=limit, clientKey=self.client_key)
 
         response = await self._http_client.call(
@@ -825,6 +831,7 @@ class RequestQueueClientAsync(ResourceClientAsync):
         Returns:
             The desired number of locked requests from the beginning of the queue.
         """
+        check_not_negative(limit=limit)
         request_params = self._build_params(
             lockSecs=to_seconds(lock_duration, as_int=True),
             limit=limit,
@@ -1261,6 +1268,7 @@ class RequestQueueClientAsync(ResourceClientAsync):
             timeout: Timeout for the API HTTP request.
             cursor: A token returned in previous API response, to continue listing next page of requests
         """
+        check_not_negative(limit=limit)
         request_params = self._build_params(
             limit=limit,
             filter=','.join(filter) if filter else None,
@@ -1305,6 +1313,7 @@ class RequestQueueClientAsync(ResourceClientAsync):
         Yields:
             A request from the queue.
         """
+        check_not_negative(limit=limit, chunk_size=chunk_size)
 
         async def _callback(*, cursor: str | None = None, limit: int | None = None) -> ListOfRequests:
             return await self.list_requests(limit=limit, filter=filter, cursor=cursor, timeout=timeout)

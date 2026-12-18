@@ -13,6 +13,7 @@ from apify_client._models import (
 from apify_client._pagination import get_items_iterator, get_items_iterator_async
 from apify_client._resource_clients._resource_client import ResourceClient, ResourceClientAsync
 from apify_client._utils.http import validate_response
+from apify_client._utils.validation import check_not_negative
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Iterator
@@ -62,6 +63,7 @@ class WebhookCollectionClient(ResourceClient):
         Returns:
             The list of available webhooks matching the specified filters.
         """
+        check_not_negative(limit=limit, offset=offset)
         result = self._list(timeout=timeout, limit=limit, offset=offset, desc=desc)
         return validate_response(ListOfWebhooksResponse, result).data
 
@@ -91,6 +93,7 @@ class WebhookCollectionClient(ResourceClient):
         Yields:
             The available webhooks matching the specified filters.
         """
+        check_not_negative(limit=limit, offset=offset, chunk_size=chunk_size)
 
         def _callback(*, limit: int | None = None, offset: int | None = None) -> ListOfWebhooks:
             return self.list(limit=limit, offset=offset, desc=desc, timeout=timeout)
@@ -204,6 +207,7 @@ class WebhookCollectionClientAsync(ResourceClientAsync):
         Returns:
             The list of available webhooks matching the specified filters.
         """
+        check_not_negative(limit=limit, offset=offset)
         result = await self._list(timeout=timeout, limit=limit, offset=offset, desc=desc)
         return validate_response(ListOfWebhooksResponse, result).data
 
@@ -233,6 +237,7 @@ class WebhookCollectionClientAsync(ResourceClientAsync):
         Yields:
             The available webhooks matching the specified filters.
         """
+        check_not_negative(limit=limit, offset=offset, chunk_size=chunk_size)
 
         async def _callback(*, limit: int | None = None, offset: int | None = None) -> ListOfWebhooks:
             return await self.list(limit=limit, offset=offset, desc=desc, timeout=timeout)

@@ -46,7 +46,7 @@ jobs:
       # skipped when called from another workflow.
       - name: Wait for checks
         if: github.event_name == 'workflow_dispatch'
-        uses: apify/actions/wait-for-checks@v1.9.0
+        uses: apify/actions/wait-for-checks@v1.16.0
         with:
           ref: ${{ github.sha }}
           check-regexp: ^Checks
@@ -61,7 +61,7 @@ jobs:
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Set up Node
-        uses: actions/setup-node@v7.1.0
+        uses: actions/setup-node@v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           check-latest: true
@@ -72,7 +72,7 @@ jobs:
           python-version: ${{ env.PYTHON_VERSION }}
 
       - name: Set up uv package manager
-        uses: astral-sh/setup-uv@v10.4.0
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: ${{ env.PYTHON_VERSION }}
 
@@ -80,7 +80,7 @@ jobs:
         run: uv run poe install-dev
 
       - name: Install pnpm and website dependencies
-        uses: apify/actions/pnpm-install@v1.9.0
+        uses: apify/actions/pnpm-install@v1.16.0
         with:
           working-directory: website
 
@@ -141,7 +141,7 @@ jobs:
           include-hidden-files: true
           retention-days: 1
 
-  # The service account token is only used in a job that does not run the docs toolchain.
+  # The Open Source Release Bot token is only requested in a job that does not run the docs toolchain.
   commit_versioned_docs:
     name: Commit versioned docs
     needs: [version_docs]
@@ -151,6 +151,8 @@ jobs:
       deployment: false
     permissions:
       contents: read
+      # For the Open Source Release Bot token.
+      id-token: write
 
     steps:
       - name: Checkout repository
@@ -174,10 +176,18 @@ jobs:
           name: versioned-docs
           path: website
 
+      - name: Get Open Source Release Bot token
+        id: app-token
+        uses: apify/actions/get-github-app-token@v1.16.0
+        with:
+          app: apify-open-source-release-bot
+          permissions: |
+            contents: write
+
       - name: Commit and push versioned docs
-        uses: apify/actions/signed-commit@v1.9.0
+        uses: apify/actions/signed-commit@v1.16.0
         with:
           message: "docs: Version docs for v${{ needs.version_docs.outputs.version }} [skip ci]"
           add: website/versioned_docs website/versioned_sidebars website/versions.json
           pull: --rebase --autostash
-          github-token: ${{ secrets.APIFY_SERVICE_ACCOUNT_GITHUB_TOKEN }}
+          github-token: ${{ steps.app-token.outputs.token }}

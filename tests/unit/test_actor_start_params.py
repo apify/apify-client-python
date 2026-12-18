@@ -181,7 +181,15 @@ async def test_actor_start_timeout_not_passed_when_none_async(httpserver: HTTPSe
     assert 'timeout_secs' not in request.args, "Unexpected 'timeout_secs' query parameter"
 
 
-@pytest.mark.parametrize('timeout_value', [60, 300, 3600, 86400])
+@pytest.mark.parametrize(
+    'timeout_value',
+    [
+        pytest.param(60, id='1-minute'),
+        pytest.param(300, id='5-minutes'),
+        pytest.param(3600, id='1-hour'),
+        pytest.param(86400, id='1-day'),
+    ],
+)
 def test_actor_start_various_timeout_values_sync(httpserver: HTTPServer, timeout_value: int) -> None:
     """Test that various timeout values are correctly passed in sync start()."""
     captured_requests: list[Request] = []
@@ -208,7 +216,15 @@ def test_actor_start_various_timeout_values_sync(httpserver: HTTPServer, timeout
     assert captured_requests[0].args['timeout'] == str(timeout_value)
 
 
-@pytest.mark.parametrize('timeout_value', [60, 300, 3600, 86400])
+@pytest.mark.parametrize(
+    'timeout_value',
+    [
+        pytest.param(60, id='1-minute'),
+        pytest.param(300, id='5-minutes'),
+        pytest.param(3600, id='1-hour'),
+        pytest.param(86400, id='1-day'),
+    ],
+)
 async def test_actor_start_various_timeout_values_async(httpserver: HTTPServer, timeout_value: int) -> None:
     """Test that various timeout values are correctly passed in async start()."""
     captured_requests: list[Request] = []
@@ -281,3 +297,59 @@ async def test_actor_start_streams_file_like_input_async(httpserver: HTTPServer)
     assert captured_requests[0].headers['content-type'] == 'application/json'
     assert 'content-encoding' not in captured_requests[0].headers
     assert captured_requests[0].get_data() == _STREAMED_RUN_INPUT
+
+
+@pytest.mark.parametrize(
+    'content_type',
+    [
+        pytest.param(None, id='no-content-type'),
+        pytest.param('text/plain', id='non-json-content-type'),
+    ],
+)
+def test_actor_start_sends_no_body_for_missing_input_sync(httpserver: HTTPServer, content_type: str | None) -> None:
+    """A missing run input is sent as no body, with a `Content-Type` header only when one is passed."""
+    captured_requests: list[Request] = []
+
+    def capture_request(request: Request) -> Response:
+        captured_requests.append(request)
+        return Response(response=json.dumps(_create_minimal_run_response()), status=200, mimetype='application/json')
+
+    httpserver.expect_request(f'/v2/actors/{_MOCKED_ACTOR_ID}/runs', method='POST').respond_with_handler(
+        capture_request
+    )
+    client = ApifyClient(token='test_token', api_url=httpserver.url_for('/').removesuffix('/'))
+
+    client.actor(_MOCKED_ACTOR_ID).start(content_type=content_type)
+
+    assert len(captured_requests) == 1
+    assert captured_requests[0].headers.get('content-type') == content_type
+    assert captured_requests[0].get_data() == b''
+
+
+@pytest.mark.parametrize(
+    'content_type',
+    [
+        pytest.param(None, id='no-content-type'),
+        pytest.param('text/plain', id='non-json-content-type'),
+    ],
+)
+async def test_actor_start_sends_no_body_for_missing_input_async(
+    httpserver: HTTPServer, content_type: str | None
+) -> None:
+    """A missing run input is sent as no body, with a `Content-Type` header only when one is passed."""
+    captured_requests: list[Request] = []
+
+    def capture_request(request: Request) -> Response:
+        captured_requests.append(request)
+        return Response(response=json.dumps(_create_minimal_run_response()), status=200, mimetype='application/json')
+
+    httpserver.expect_request(f'/v2/actors/{_MOCKED_ACTOR_ID}/runs', method='POST').respond_with_handler(
+        capture_request
+    )
+    client = ApifyClientAsync(token='test_token', api_url=httpserver.url_for('/').removesuffix('/'))
+
+    await client.actor(_MOCKED_ACTOR_ID).start(content_type=content_type)
+
+    assert len(captured_requests) == 1
+    assert captured_requests[0].headers.get('content-type') == content_type
+    assert captured_requests[0].get_data() == b''

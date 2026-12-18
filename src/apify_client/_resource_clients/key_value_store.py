@@ -19,6 +19,7 @@ from apify_client._utils.crypto import create_hmac_signature, create_storage_con
 from apify_client._utils.encoding import encode_key_value_store_record_value
 from apify_client._utils.errors import catch_not_found_or_throw
 from apify_client._utils.http import response_to_dict, to_path_segment, validate_response
+from apify_client._utils.validation import check_not_negative
 from apify_client.errors import ApifyApiError, InvalidResponseBodyError
 
 if TYPE_CHECKING:
@@ -164,6 +165,7 @@ class KeyValueStoreClient(ResourceClient):
         Returns:
             The list of keys in the key-value store matching the given arguments.
         """
+        check_not_negative(limit=limit)
         request_params = self._build_params(
             limit=limit,
             exclusiveStartKey=exclusive_start_key,
@@ -212,6 +214,7 @@ class KeyValueStoreClient(ResourceClient):
         Yields:
             A key from the key-value store.
         """
+        check_not_negative(limit=limit, chunk_size=chunk_size)
 
         def _callback(*, cursor: str | None = None, limit: int | None = None) -> ListOfKeys:
             return self.list_keys(
@@ -489,6 +492,7 @@ class KeyValueStoreClient(ResourceClient):
         Returns:
             The public key-value store keys URL.
         """
+        check_not_negative(limit=limit)
         if expires_in is not None and expires_in.total_seconds() <= 0:
             raise ValueError(f'expires_in must be positive, got {expires_in}')
 
@@ -608,6 +612,7 @@ class KeyValueStoreClientAsync(ResourceClientAsync):
         Returns:
             The list of keys in the key-value store matching the given arguments.
         """
+        check_not_negative(limit=limit)
         request_params = self._build_params(
             limit=limit,
             exclusiveStartKey=exclusive_start_key,
@@ -656,6 +661,7 @@ class KeyValueStoreClientAsync(ResourceClientAsync):
         Yields:
             A key from the key-value store.
         """
+        check_not_negative(limit=limit, chunk_size=chunk_size)
 
         async def _callback(*, cursor: str | None = None, limit: int | None = None) -> ListOfKeys:
             return await self.list_keys(
@@ -935,6 +941,7 @@ class KeyValueStoreClientAsync(ResourceClientAsync):
         Returns:
             The public key-value store keys URL.
         """
+        check_not_negative(limit=limit)
         if expires_in is not None and expires_in.total_seconds() <= 0:
             raise ValueError(f'expires_in must be positive, got {expires_in}')
 

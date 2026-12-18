@@ -16,6 +16,7 @@ from apify_client._literals import (
     Encoding,
     ErrorType,
     GeneralAccess,
+    GitIntegrationUnauthorizedErrorType,
     HttpMethod,
     MonitoringLevel,
     OAuthProviderType,
@@ -23,6 +24,7 @@ from apify_client._literals import (
     RunOrigin,
     SourceCodeFileFormat,
     Tenancy,
+    UnauthorizedErrorType,
     VersionSourceType,
     WebhookDispatchStatus,
     WebhookEventType,
@@ -379,6 +381,18 @@ class ActorResource(BaseModel):
     is_deprecated: Annotated[bool | None, Field(examples=[False])] = None
     """
     Whether the Actor is deprecated.
+    """
+    is_listed: Annotated[bool | None, Field(examples=[True])] = None
+    """
+    Whether the Actor is listed in Apify Store. `null` while the listing is pending.
+    """
+    listed_at: Annotated[AwareDatetime | None, Field(examples=['2026-03-02T10:15:00.000Z'])] = None
+    """
+    The date and time the Actor was last listed in Apify Store. Follows the ISO 8601 format. Delisting the Actor doesn't clear this value.
+    """
+    delisted_at: Annotated[AwareDatetime | None, Field(examples=[None])] = None
+    """
+    The date and time the Actor was last delisted from Apify Store. Follows the ISO 8601 format. Listing the Actor again doesn't clear this value.
     """
     deployment_key: Annotated[str | None, Field(examples=['ssh-rsa AAAA ...'])] = None
     """
@@ -1830,6 +1844,26 @@ class FreeActorPricingInfo(CommonActorPricingInfo):
         alias_generator=to_camel,
     )
     pricing_model: Literal['FREE']
+
+
+@docs_group('Models')
+class GitIntegrationUnauthorizedError(BaseModel):
+    model_config = ConfigDict(
+        extra='allow',
+        populate_by_name=True,
+        alias_generator=to_camel,
+    )
+    error: GitIntegrationUnauthorizedErrorDetail
+
+
+@docs_group('Models')
+class GitIntegrationUnauthorizedErrorDetail(ErrorDetail):
+    model_config = ConfigDict(
+        extra='allow',
+        populate_by_name=True,
+        alias_generator=to_camel,
+    )
+    type: GitIntegrationUnauthorizedErrorType | None = None
 
 
 @docs_group('Models')
@@ -4499,6 +4533,26 @@ class TieredPricingPerEventEntry(BaseModel):
 
 
 @docs_group('Models')
+class UnauthorizedError(BaseModel):
+    model_config = ConfigDict(
+        extra='allow',
+        populate_by_name=True,
+        alias_generator=to_camel,
+    )
+    error: UnauthorizedErrorDetail
+
+
+@docs_group('Models')
+class UnauthorizedErrorDetail(ErrorDetail):
+    model_config = ConfigDict(
+        extra='allow',
+        populate_by_name=True,
+        alias_generator=to_camel,
+    )
+    type: UnauthorizedErrorType | None = None
+
+
+@docs_group('Models')
 class UnlockRequestsResponse(BaseModel):
     """Response containing the result of unlocking requests."""
 
@@ -4680,7 +4734,7 @@ class UpdateLimitsRequest(BaseModel):
     """
     data_retention_days: Annotated[int | None, Field(examples=[90])] = None
     """
-    Apify securely stores your ten most recent Actor runs indefinitely, ensuring they are always accessible. Unnamed storages and other Actor runs are automatically deleted after the retention period. If you're subscribed, you can change it to keep data for longer or to limit your usage. [Lear more](https://docs.apify.com/storage#data-retention).
+    Unnamed storages and Actor runs are automatically deleted after the retention period. On the Free plan, the 10 most recent runs are kept for up to 4 months. On paid plans, you can keep data for longer or limit your usage. For details, see [Data retention](https://docs.apify.com/storage#data-retention).
 
     """
 
@@ -4865,6 +4919,29 @@ class UsageItem(BaseModel):
     base_unit_price_usd: Annotated[float | None, Field(examples=[0.25])] = None
     amount_after_volume_discount_usd: Annotated[float | None, Field(examples=[0.69611875])] = None
     price_tiers: list[PriceTier] | None = None
+
+
+@docs_group('Models')
+class UserIdentity(BaseModel):
+    model_config = ConfigDict(
+        extra='allow',
+        populate_by_name=True,
+        alias_generator=to_camel,
+    )
+    id: Annotated[str, Field(examples=['YiKoxjkaS9gjGTqhF'])]
+    """
+    ID of the user account that the token acts for.
+    """
+
+
+@docs_group('Models')
+class UserIdentityResponse(BaseModel):
+    model_config = ConfigDict(
+        extra='allow',
+        populate_by_name=True,
+        alias_generator=to_camel,
+    )
+    data: UserIdentity
 
 
 @docs_group('Models')

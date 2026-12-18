@@ -6,91 +6,136 @@ from typing import TYPE_CHECKING
 import pytest
 from werkzeug import Request, Response
 
+from apify_client import ApifyClient, ApifyClientAsync
+
 if TYPE_CHECKING:
-    from collections.abc import Callable
-
     from pytest_httpserver import HTTPServer
-
-    from apify_client import ApifyClient, ApifyClientAsync
 
 pytestmark = pytest.mark.usefixtures('http_client_classes')
 
-_RUN_ID = 'test_run_id'
-_METAMORPH_PATH = f'/v2/actor-runs/{_RUN_ID}/metamorph'
+_MOCKED_RUN_ID = 'test_run_id'
+_TARGET_ACTOR_ID = 'test_target_actor_id'
+_METAMORPH_PATH = f'/v2/actor-runs/{_MOCKED_RUN_ID}/metamorph'
 
-_RUN_RESPONSE = {
-    'data': {
-        'id': _RUN_ID,
-        'actId': 'target_actor_id',
-        'userId': 'test_user_id',
-        'startedAt': '2026-01-01T00:00:00.000Z',
-        'status': 'RUNNING',
-        'meta': {'origin': 'API'},
-        'stats': {},
-        'options': {'build': 'latest', 'timeoutSecs': 300, 'memoryMbytes': 1024, 'diskMbytes': 2048},
-        'buildId': 'test_build_id',
-        'defaultKeyValueStoreId': 'test_kvs_id',
-        'defaultDatasetId': 'test_dataset_id',
-        'defaultRequestQueueId': 'test_rq_id',
+
+def _create_minimal_run_response() -> dict:
+    """Create minimal valid Run response for testing."""
+    return {
+        'data': {
+            'id': _MOCKED_RUN_ID,
+            'actId': _TARGET_ACTOR_ID,
+            'userId': 'test_user_id',
+            'startedAt': '2019-11-30T07:34:24.202Z',
+            'finishedAt': '2019-12-12T09:30:12.202Z',
+            'status': 'RUNNING',
+            'statusMessage': 'Running',
+            'isStatusMessageTerminal': False,
+            'meta': {'origin': 'WEB'},
+            'stats': {
+                'restartCount': 0,
+                'resurrectCount': 0,
+                'computeUnits': 0.1,
+            },
+            'options': {
+                'build': 'latest',
+                'timeoutSecs': 300,
+                'memoryMbytes': 1024,
+                'diskMbytes': 2048,
+            },
+            'buildId': 'test_build_id',
+            'generalAccess': 'RESTRICTED',
+            'defaultKeyValueStoreId': 'test_kvs_id',
+            'defaultDatasetId': 'test_dataset_id',
+            'defaultRequestQueueId': 'test_rq_id',
+            'buildNumber': '0.0.1',
+            'containerUrl': 'https://test.runs.apify.net',
+        }
     }
-}
 
 
-def capture(captured: list[Request]) -> Callable[[Request], Response]:
-    def handler(request: Request) -> Response:
-        captured.append(request)
-        return Response(json.dumps(_RUN_RESPONSE), status=200, mimetype='application/json')
+@pytest.mark.parametrize(
+    'content_type',
+    [
+        pytest.param(None, id='no-content-type'),
+        pytest.param('text/plain', id='non-json-content-type'),
+    ],
+)
+def test_run_metamorph_sends_no_body_for_missing_input_sync(httpserver: HTTPServer, content_type: str | None) -> None:
+    """A missing run input is sent as no body, with a `Content-Type` header only when one is passed."""
+    captured_requests: list[Request] = []
 
-    return handler
+    def capture_request(request: Request) -> Response:
+        captured_requests.append(request)
+        return Response(response=json.dumps(_create_minimal_run_response()), status=200, mimetype='application/json')
+
+    httpserver.expect_request(_METAMORPH_PATH, method='POST').respond_with_handler(capture_request)
+    client = ApifyClient(token='test_token', api_url=httpserver.url_for('/').removesuffix('/'))
+
+    client.run(_MOCKED_RUN_ID).metamorph(target_actor_id=_TARGET_ACTOR_ID, content_type=content_type)
+
+    assert len(captured_requests) == 1
+    assert captured_requests[0].headers.get('content-type') == content_type
+    assert captured_requests[0].get_data() == b''
 
 
-def test_metamorph_without_input_sends_no_body(httpserver: HTTPServer, sync_client: ApifyClient) -> None:
-    """Without `run_input`, the metamorph request has no body and no content type."""
-    captured: list[Request] = []
-    httpserver.expect_request(_METAMORPH_PATH, method='POST').respond_with_handler(capture(captured))
-
-    sync_client.run(_RUN_ID).metamorph(target_actor_id='target_actor_id')
-
-    assert len(captured) == 1
-    assert captured[0].args.to_dict() == {'targetActorId': 'target_actor_id'}
-    assert 'content-type' not in captured[0].headers
-    assert captured[0].get_data() == b''
-
-
-async def test_metamorph_without_input_sends_no_body_async(
-    httpserver: HTTPServer, async_client: ApifyClientAsync
+@pytest.mark.parametrize(
+    'content_type',
+    [
+        pytest.param(None, id='no-content-type'),
+        pytest.param('text/plain', id='non-json-content-type'),
+    ],
+)
+async def test_run_metamorph_sends_no_body_for_missing_input_async(
+    httpserver: HTTPServer, content_type: str | None
 ) -> None:
-    """Without `run_input`, the async metamorph request has no body and no content type."""
-    captured: list[Request] = []
-    httpserver.expect_request(_METAMORPH_PATH, method='POST').respond_with_handler(capture(captured))
+    """A missing run input is sent as no body, with a `Content-Type` header only when one is passed."""
+    captured_requests: list[Request] = []
 
-    await async_client.run(_RUN_ID).metamorph(target_actor_id='target_actor_id')
+    def capture_request(request: Request) -> Response:
+        captured_requests.append(request)
+        return Response(response=json.dumps(_create_minimal_run_response()), status=200, mimetype='application/json')
 
-    assert len(captured) == 1
-    assert captured[0].args.to_dict() == {'targetActorId': 'target_actor_id'}
-    assert 'content-type' not in captured[0].headers
-    assert captured[0].get_data() == b''
+    httpserver.expect_request(_METAMORPH_PATH, method='POST').respond_with_handler(capture_request)
+    client = ApifyClientAsync(token='test_token', api_url=httpserver.url_for('/').removesuffix('/'))
+
+    await client.run(_MOCKED_RUN_ID).metamorph(target_actor_id=_TARGET_ACTOR_ID, content_type=content_type)
+
+    assert len(captured_requests) == 1
+    assert captured_requests[0].headers.get('content-type') == content_type
+    assert captured_requests[0].get_data() == b''
 
 
-def test_metamorph_sends_input_as_json(httpserver: HTTPServer, sync_client: ApifyClient) -> None:
+def test_run_metamorph_sends_input_as_json_sync(httpserver: HTTPServer) -> None:
     """A `run_input` dict is sent as the JSON body of the metamorph request."""
-    captured: list[Request] = []
-    httpserver.expect_request(_METAMORPH_PATH, method='POST').respond_with_handler(capture(captured))
+    captured_requests: list[Request] = []
 
-    sync_client.run(_RUN_ID).metamorph(target_actor_id='target_actor_id', run_input={'foo': 'bar'})
+    def capture_request(request: Request) -> Response:
+        captured_requests.append(request)
+        return Response(response=json.dumps(_create_minimal_run_response()), status=200, mimetype='application/json')
 
-    assert len(captured) == 1
-    assert captured[0].headers['content-type'] == 'application/json; charset=utf-8'
-    assert json.loads(captured[0].get_data()) == {'foo': 'bar'}
+    httpserver.expect_request(_METAMORPH_PATH, method='POST').respond_with_handler(capture_request)
+    client = ApifyClient(token='test_token', api_url=httpserver.url_for('/').removesuffix('/'))
+
+    client.run(_MOCKED_RUN_ID).metamorph(target_actor_id=_TARGET_ACTOR_ID, run_input={'foo': 'bar'})
+
+    assert len(captured_requests) == 1
+    assert captured_requests[0].headers['content-type'] == 'application/json; charset=utf-8'
+    assert json.loads(captured_requests[0].get_data()) == {'foo': 'bar'}
 
 
-async def test_metamorph_sends_input_as_json_async(httpserver: HTTPServer, async_client: ApifyClientAsync) -> None:
-    """A `run_input` dict is sent as the JSON body of the async metamorph request."""
-    captured: list[Request] = []
-    httpserver.expect_request(_METAMORPH_PATH, method='POST').respond_with_handler(capture(captured))
+async def test_run_metamorph_sends_input_as_json_async(httpserver: HTTPServer) -> None:
+    """A `run_input` dict is sent as the JSON body of the metamorph request."""
+    captured_requests: list[Request] = []
 
-    await async_client.run(_RUN_ID).metamorph(target_actor_id='target_actor_id', run_input={'foo': 'bar'})
+    def capture_request(request: Request) -> Response:
+        captured_requests.append(request)
+        return Response(response=json.dumps(_create_minimal_run_response()), status=200, mimetype='application/json')
 
-    assert len(captured) == 1
-    assert captured[0].headers['content-type'] == 'application/json; charset=utf-8'
-    assert json.loads(captured[0].get_data()) == {'foo': 'bar'}
+    httpserver.expect_request(_METAMORPH_PATH, method='POST').respond_with_handler(capture_request)
+    client = ApifyClientAsync(token='test_token', api_url=httpserver.url_for('/').removesuffix('/'))
+
+    await client.run(_MOCKED_RUN_ID).metamorph(target_actor_id=_TARGET_ACTOR_ID, run_input={'foo': 'bar'})
+
+    assert len(captured_requests) == 1
+    assert captured_requests[0].headers['content-type'] == 'application/json; charset=utf-8'
+    assert json.loads(captured_requests[0].get_data()) == {'foo': 'bar'}

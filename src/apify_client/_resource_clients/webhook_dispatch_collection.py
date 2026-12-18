@@ -7,6 +7,7 @@ from apify_client._models import ListOfWebhookDispatches, ListOfWebhookDispatche
 from apify_client._pagination import get_items_iterator, get_items_iterator_async
 from apify_client._resource_clients._resource_client import ResourceClient, ResourceClientAsync
 from apify_client._utils.http import validate_response
+from apify_client._utils.validation import check_not_negative
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Iterator
@@ -55,6 +56,7 @@ class WebhookDispatchCollectionClient(ResourceClient):
         Returns:
             The retrieved webhook dispatches of a user.
         """
+        check_not_negative(limit=limit, offset=offset)
         result = self._list(timeout=timeout, limit=limit, offset=offset, desc=desc)
         return validate_response(ListOfWebhookDispatchesResponse, result).data
 
@@ -84,6 +86,7 @@ class WebhookDispatchCollectionClient(ResourceClient):
         Yields:
             The webhook dispatches of a user matching the specified filters.
         """
+        check_not_negative(limit=limit, offset=offset, chunk_size=chunk_size)
 
         def _callback(*, limit: int | None = None, offset: int | None = None) -> ListOfWebhookDispatches:
             return self.list(limit=limit, offset=offset, desc=desc, timeout=timeout)
@@ -131,6 +134,7 @@ class WebhookDispatchCollectionClientAsync(ResourceClientAsync):
         Returns:
             The retrieved webhook dispatches of a user.
         """
+        check_not_negative(limit=limit, offset=offset)
         result = await self._list(timeout=timeout, limit=limit, offset=offset, desc=desc)
         return validate_response(ListOfWebhookDispatchesResponse, result).data
 
@@ -160,6 +164,7 @@ class WebhookDispatchCollectionClientAsync(ResourceClientAsync):
         Yields:
             The webhook dispatches of a user matching the specified filters.
         """
+        check_not_negative(limit=limit, offset=offset, chunk_size=chunk_size)
 
         async def _callback(*, limit: int | None = None, offset: int | None = None) -> ListOfWebhookDispatches:
             return await self.list(limit=limit, offset=offset, desc=desc, timeout=timeout)

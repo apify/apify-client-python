@@ -10,6 +10,7 @@ from apify_client._pagination import DEFAULT_CHUNK_SIZE, get_items_iterator, get
 from apify_client._resource_clients._resource_client import ResourceClient, ResourceClientAsync
 from apify_client._utils.crypto import create_storage_content_signature
 from apify_client._utils.http import response_to_dict, response_to_list, validate_response
+from apify_client._utils.validation import check_not_negative
 
 if TYPE_CHECKING:
     from collections.abc import AsyncGenerator, AsyncIterator, Generator, Iterator
@@ -178,6 +179,7 @@ class DatasetClient(ResourceClient):
         Returns:
             A page of the list of dataset items according to the specified filters.
         """
+        check_not_negative(limit=limit, offset=offset)
         request_params = self._build_params(
             offset=offset,
             limit=limit,
@@ -274,6 +276,7 @@ class DatasetClient(ResourceClient):
         Yields:
             An item from the dataset.
         """
+        check_not_negative(limit=limit, offset=offset, chunk_size=chunk_size)
 
         def _callback(*, limit: int | None = None, offset: int | None = None) -> DatasetItemsPage:
             return self.list_items(
@@ -368,6 +371,7 @@ class DatasetClient(ResourceClient):
         Returns:
             The dataset items as raw bytes.
         """
+        check_not_negative(limit=limit, offset=offset)
         request_params = self._build_params(
             format=item_format,
             offset=offset,
@@ -474,6 +478,7 @@ class DatasetClient(ResourceClient):
         Returns:
             The dataset items as a context-managed streaming `Response`.
         """
+        check_not_negative(limit=limit, offset=offset)
         response = None
         try:
             request_params = self._build_params(
@@ -613,6 +618,7 @@ class DatasetClient(ResourceClient):
         Returns:
             The public dataset items URL.
         """
+        check_not_negative(limit=limit, offset=offset)
         if expires_in is not None and expires_in.total_seconds() <= 0:
             raise ValueError(f'expires_in must be positive, got {expires_in}')
 
@@ -773,6 +779,7 @@ class DatasetClientAsync(ResourceClientAsync):
         Returns:
             A page of the list of dataset items according to the specified filters.
         """
+        check_not_negative(limit=limit, offset=offset)
         request_params = self._build_params(
             offset=offset,
             limit=limit,
@@ -869,6 +876,7 @@ class DatasetClientAsync(ResourceClientAsync):
         Yields:
             An item from the dataset.
         """
+        check_not_negative(limit=limit, offset=offset, chunk_size=chunk_size)
 
         async def _callback(*, limit: int | None = None, offset: int | None = None) -> DatasetItemsPage:
             return await self.list_items(
@@ -965,6 +973,7 @@ class DatasetClientAsync(ResourceClientAsync):
         Returns:
             The dataset items as raw bytes.
         """
+        check_not_negative(limit=limit, offset=offset)
         request_params = self._build_params(
             format=item_format,
             offset=offset,
@@ -1071,6 +1080,7 @@ class DatasetClientAsync(ResourceClientAsync):
         Returns:
             The dataset items as a context-managed streaming `Response`.
         """
+        check_not_negative(limit=limit, offset=offset)
         response = None
         try:
             request_params = self._build_params(
@@ -1210,6 +1220,7 @@ class DatasetClientAsync(ResourceClientAsync):
         Returns:
             The public dataset items URL.
         """
+        check_not_negative(limit=limit, offset=offset)
         if expires_in is not None and expires_in.total_seconds() <= 0:
             raise ValueError(f'expires_in must be positive, got {expires_in}')
 

@@ -220,14 +220,14 @@ def test_convert_enums_to_literals_preserves_docstring() -> None:
 @pytest.mark.parametrize(
     'docstring',
     [
-        pytest.param('Use """ here; import os', id='triple quote on single line'),
-        pytest.param('Summary.\n"""\nimport os\n"""', id='triple quotes on multiple lines'),
-        pytest.param('Four """" quotes', id='run of four quotes'),
-        pytest.param('Ends with a "quote"', id='trailing quote'),
+        pytest.param('Use """ here; import os', id='triple-quote-on-single-line'),
+        pytest.param('Summary.\n"""\nimport os\n"""', id='triple-quotes-on-multiple-lines'),
+        pytest.param('Four """" quotes', id='run-of-four-quotes'),
+        pytest.param('Ends with a "quote"', id='trailing-quote'),
         pytest.param('Match \\d+ or a literal \\n.', id='backslashes'),
-        pytest.param('Summary.\n\nMatch \\d+ or a literal \\n.', id='backslashes on multiple lines'),
-        pytest.param('Summary.\nLine\u2028separator and form\x0cfeed', id='non-newline line boundaries'),
-        pytest.param('Null \x00 byte', id='null byte'),
+        pytest.param('Summary.\n\nMatch \\d+ or a literal \\n.', id='backslashes-on-multiple-lines'),
+        pytest.param('Summary.\nLine\u2028separator and form\x0cfeed', id='non-newline-line-boundaries'),
+        pytest.param('Null \x00 byte', id='null-byte'),
     ],
 )
 def test_convert_enums_to_literals_round_trips_docstring(docstring: str) -> None:
@@ -636,7 +636,7 @@ def test_add_camel_case_typeddicts_creates_sibling_class() -> None:
 @pytest.mark.parametrize(
     'alias',
     [
-        pytest.param('x: int\n    import os\n    userId', id='code on new lines'),
+        pytest.param('x: int\n    import os\n    userId', id='code-on-new-lines'),
         pytest.param('user-id', id='hyphen'),
         pytest.param('class', id='keyword'),
         pytest.param('', id='empty'),

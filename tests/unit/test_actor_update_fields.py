@@ -266,3 +266,32 @@ async def test_update_sends_pricing_info_datetimes_in_iso_format_async(
 
     assert len(captured) == 1
     assert json.loads(captured[0].get_data()) == {'pricingInfos': _EXPECTED_PRICING_INFOS}
+
+
+class Note:
+    def __str__(self) -> str:
+        return 'note'
+
+
+def test_update_sends_unknown_pricing_info_value_as_string(httpserver: HTTPServer, sync_client: ApifyClient) -> None:
+    """`update` sends an extra `pricing_infos` value that is not JSON serializable as its string."""
+    captured: list[Request] = []
+    httpserver.expect_request(_ACTOR_PATH, method='PUT').respond_with_handler(capture(captured))
+
+    sync_client.actor(_MOCKED_ACTOR_ID).update(pricing_infos=[{**_PRICING_INFOS[0], 'note': Note()}])
+
+    assert len(captured) == 1
+    assert json.loads(captured[0].get_data()) == {'pricingInfos': [{**_EXPECTED_PRICING_INFOS[0], 'note': 'note'}]}
+
+
+async def test_update_sends_unknown_pricing_info_value_as_string_async(
+    httpserver: HTTPServer, async_client: ApifyClientAsync
+) -> None:
+    """Async `update` sends an extra `pricing_infos` value that is not JSON serializable as its string."""
+    captured: list[Request] = []
+    httpserver.expect_request(_ACTOR_PATH, method='PUT').respond_with_handler(capture(captured))
+
+    await async_client.actor(_MOCKED_ACTOR_ID).update(pricing_infos=[{**_PRICING_INFOS[0], 'note': Note()}])
+
+    assert len(captured) == 1
+    assert json.loads(captured[0].get_data()) == {'pricingInfos': [{**_EXPECTED_PRICING_INFOS[0], 'note': 'note'}]}

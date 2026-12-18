@@ -4,7 +4,9 @@ All notable changes to this project will be documented in this file.
 
 <!-- git-cliff-unreleased-start -->
 
-## 3.6.1 - **not yet released**
+<!-- git-cliff-unreleased-end -->
+
+## [3.6.1](https://github.com/apify/apify-client-python/releases/tag/v3.6.1) (2026-12-18)
 
 ### 🐛 Bug Fixes
 
@@ -12,8 +14,6 @@ All notable changes to this project will be documented in this file.
 - Validate resource IDs when a resource client is created ([#1296](https://github.com/apify/apify-client-python/pull/1296)) ([ee1ca12](https://github.com/apify/apify-client-python/commit/ee1ca121430f84b8d23a276f86f9ee7a425cbe38)) by [@cobanfurkanx](https://github.com/cobanfurkanx), closes [#1178](https://github.com/apify/apify-client-python/issues/1178)
 - Reject negative pagination arguments and client timeouts ([#1298](https://github.com/apify/apify-client-python/pull/1298)) ([2946e99](https://github.com/apify/apify-client-python/commit/2946e99a9b365696a8c5cdf0d9f3fa0ffbc6a5f6)) by [@vdusek](https://github.com/vdusek), closes [#1178](https://github.com/apify/apify-client-python/issues/1178)
 - Send no body for a missing run input ([#1299](https://github.com/apify/apify-client-python/pull/1299)) ([76bb719](https://github.com/apify/apify-client-python/commit/76bb719ddf2b1b1ee94323369d062dd21906621e)) by [@barjin](https://github.com/barjin)
-
-<!-- git-cliff-unreleased-end -->
 
 ## [3.6.0](https://github.com/apify/apify-client-python/releases/tag/v3.6.0) (2026-12-02)
 

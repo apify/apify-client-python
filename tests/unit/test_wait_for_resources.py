@@ -60,13 +60,13 @@ def start_actor(client: ApifyClient | ApifyClientAsync, **kwargs: Any) -> Any:
 
 
 STARTERS = [
-    pytest.param(start_actor, '/v2/actors/actor-id/runs', id='actor start'),
+    pytest.param(start_actor, '/v2/actors/actor-id/runs', id='actor-start'),
     pytest.param(
-        lambda c, **kw: c.actor('actor-id').call(logger=None, **kw), '/v2/actors/actor-id/runs', id='actor call'
+        lambda c, **kw: c.actor('actor-id').call(logger=None, **kw), '/v2/actors/actor-id/runs', id='actor-call'
     ),
-    pytest.param(lambda c, **kw: c.task('task-id').start(**kw), '/v2/actor-tasks/task-id/runs', id='task start'),
+    pytest.param(lambda c, **kw: c.task('task-id').start(**kw), '/v2/actor-tasks/task-id/runs', id='task-start'),
     pytest.param(
-        lambda c, **kw: c.task('task-id').call(logger=None, **kw), '/v2/actor-tasks/task-id/runs', id='task call'
+        lambda c, **kw: c.task('task-id').call(logger=None, **kw), '/v2/actor-tasks/task-id/runs', id='task-call'
     ),
 ]
 
@@ -122,8 +122,8 @@ async def run(starter: Callable[..., Any], client: ApifyClient | ApifyClientAsyn
 @pytest.mark.parametrize(
     'error_type',
     [
-        pytest.param('actor-memory-limit-exceeded', id='memory limit'),
-        pytest.param('concurrent-runs-limit-exceeded', id='concurrent runs limit'),
+        pytest.param('actor-memory-limit-exceeded', id='memory-limit'),
+        pytest.param('concurrent-runs-limit-exceeded', id='concurrent-runs-limit'),
     ],
 )
 async def test_retries_start_every_10_seconds_until_it_succeeds(

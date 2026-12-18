@@ -4,7 +4,7 @@ build-backend = "uv_build"
 
 [project]
 name = "apify_client"
-version = "3.6.0"
+version = "3.6.1"
 description = "Apify API client for Python"
 authors = [{ name = "Apify Technologies s.r.o.", email = "support@apify.com" }]
 license = "Apache-2.0"
@@ -70,7 +70,7 @@ dev = [
     "ruff~=0.17.0",
     "setuptools", # setuptools are used by pytest but not explicitly required
     "types-colorama<0.5.0",
-    "ty~=0.0.0",
+    "ty<2.0.0",
     "werkzeug<4.0.0", # Werkzeug is used by pytest-httpserver
 ]
 
@@ -258,7 +258,7 @@ keep_model_order = true
 # workflow committing nothing unless the models changed. A local regeneration that only moves this line is that
 # same case - drop it rather than committing it alone.
 [tool.apify.openapi-spec]
-version = "v2-2026-11-18T151559Z"
+version = "v2-2026-12-17T150442Z"
 
 [tool.uv]
 # Minimal defense against supply-chain atatcks.

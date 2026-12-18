@@ -449,8 +449,8 @@ def test_batch_add_requests_zero_retries_sync(httpserver: HTTPServer) -> None:
 @pytest.mark.parametrize(
     ('max_retries', 'min_delay'),
     [
-        pytest.param(-1, timedelta(milliseconds=500), id='negative_retries'),
-        pytest.param(3, timedelta(milliseconds=-1), id='negative_min_delay'),
+        pytest.param(-1, timedelta(milliseconds=500), id='negative-retries'),
+        pytest.param(3, timedelta(milliseconds=-1), id='negative-min-delay'),
     ],
 )
 async def test_batch_add_requests_invalid_retry_params_async(
@@ -475,8 +475,8 @@ async def test_batch_add_requests_invalid_retry_params_async(
 @pytest.mark.parametrize(
     ('max_retries', 'min_delay'),
     [
-        pytest.param(-1, timedelta(milliseconds=500), id='negative_retries'),
-        pytest.param(3, timedelta(milliseconds=-1), id='negative_min_delay'),
+        pytest.param(-1, timedelta(milliseconds=500), id='negative-retries'),
+        pytest.param(3, timedelta(milliseconds=-1), id='negative-min-delay'),
     ],
 )
 def test_batch_add_requests_invalid_retry_params_sync(
@@ -648,9 +648,9 @@ def test_batch_add_requests_retry_round_invalid_response_raises_sync(httpserver:
 @pytest.mark.parametrize(
     ('attempt', 'expected_seconds'),
     [
-        pytest.param(0, 0.75, id='first retry'),
-        pytest.param(1, 1.5, id='second retry'),
-        pytest.param(2, 3.0, id='third retry'),
+        pytest.param(0, 0.75, id='first-retry'),
+        pytest.param(1, 1.5, id='second-retry'),
+        pytest.param(2, 3.0, id='third-retry'),
     ],
 )
 def test_compute_retry_delay_seconds_doubles_per_attempt(

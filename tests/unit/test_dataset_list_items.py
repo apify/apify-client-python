@@ -39,7 +39,14 @@ def _make_list_items_handler(*, desc_header_value: str) -> Callable:
     return handler
 
 
-@pytest.mark.parametrize('desc_header_value', ['false', 'False', 'FALSE'])
+@pytest.mark.parametrize(
+    'desc_header_value',
+    [
+        pytest.param('false', id='lowercase'),
+        pytest.param('False', id='capitalized'),
+        pytest.param('FALSE', id='uppercase'),
+    ],
+)
 def test_list_items_desc_false_sync(httpserver: HTTPServer, desc_header_value: str) -> None:
     httpserver.expect_request(ITEMS_PATH).respond_with_handler(
         _make_list_items_handler(desc_header_value=desc_header_value),
@@ -52,7 +59,14 @@ def test_list_items_desc_false_sync(httpserver: HTTPServer, desc_header_value: s
     assert result.desc is False
 
 
-@pytest.mark.parametrize('desc_header_value', ['true', 'True', 'TRUE'])
+@pytest.mark.parametrize(
+    'desc_header_value',
+    [
+        pytest.param('true', id='lowercase'),
+        pytest.param('True', id='capitalized'),
+        pytest.param('TRUE', id='uppercase'),
+    ],
+)
 def test_list_items_desc_true_sync(httpserver: HTTPServer, desc_header_value: str) -> None:
     httpserver.expect_request(ITEMS_PATH).respond_with_handler(
         _make_list_items_handler(desc_header_value=desc_header_value),
@@ -65,7 +79,14 @@ def test_list_items_desc_true_sync(httpserver: HTTPServer, desc_header_value: st
     assert result.desc is True
 
 
-@pytest.mark.parametrize('desc_header_value', ['false', 'False', 'FALSE'])
+@pytest.mark.parametrize(
+    'desc_header_value',
+    [
+        pytest.param('false', id='lowercase'),
+        pytest.param('False', id='capitalized'),
+        pytest.param('FALSE', id='uppercase'),
+    ],
+)
 async def test_list_items_desc_false_async(httpserver: HTTPServer, desc_header_value: str) -> None:
     httpserver.expect_request(ITEMS_PATH).respond_with_handler(
         _make_list_items_handler(desc_header_value=desc_header_value),
@@ -78,7 +99,14 @@ async def test_list_items_desc_false_async(httpserver: HTTPServer, desc_header_v
     assert result.desc is False
 
 
-@pytest.mark.parametrize('desc_header_value', ['true', 'True', 'TRUE'])
+@pytest.mark.parametrize(
+    'desc_header_value',
+    [
+        pytest.param('true', id='lowercase'),
+        pytest.param('True', id='capitalized'),
+        pytest.param('TRUE', id='uppercase'),
+    ],
+)
 async def test_list_items_desc_true_async(httpserver: HTTPServer, desc_header_value: str) -> None:
     httpserver.expect_request(ITEMS_PATH).respond_with_handler(
         _make_list_items_handler(desc_header_value=desc_header_value),

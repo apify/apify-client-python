@@ -205,7 +205,6 @@ CASES: list[RequestCase] = [
     ),
     RequestCase(
         id='actor-update-all-fields',
-        known_bug='`update` sends the `pricing_infos` datetimes as `str(datetime)` and not ISO 8601.',
         client=lambda c: c.actor('actor-id'),
         method='update',
         kwargs={

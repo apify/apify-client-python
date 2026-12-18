@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 <!-- git-cliff-unreleased-start -->
 
+## 3.6.2 - **not yet released**
+
+### 🐛 Bug Fixes
+
+- Send `pricing_infos` datetimes in ISO 8601 format ([#1307](https://github.com/apify/apify-client-python/pull/1307)) ([2a973d4](https://github.com/apify/apify-client-python/commit/2a973d4f17e31947e683ad8c280ccfde91ec103d)) by [@vdusek](https://github.com/vdusek)
+
 <!-- git-cliff-unreleased-end -->
 
 ## [3.6.1](https://github.com/apify/apify-client-python/releases/tag/v3.6.1) (2026-12-18)

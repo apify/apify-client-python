@@ -263,7 +263,7 @@ class ActorClient(ResourceClient):
             ),
             tagged_builds=tagged_builds,
         )
-        result = self._update(timeout=timeout, **actor_fields.model_dump(by_alias=True, exclude_none=True))
+        result = self._update(timeout=timeout, **actor_fields.model_dump(mode='json', by_alias=True, exclude_none=True))
         return validate_response(ActorResponse, result).data
 
     def delete(self, *, timeout: Timeout = 'short') -> None:
@@ -894,7 +894,9 @@ class ActorClientAsync(ResourceClientAsync):
             ),
             tagged_builds=tagged_builds,
         )
-        result = await self._update(timeout=timeout, **actor_fields.model_dump(by_alias=True, exclude_none=True))
+        result = await self._update(
+            timeout=timeout, **actor_fields.model_dump(mode='json', by_alias=True, exclude_none=True)
+        )
         return validate_response(ActorResponse, result).data
 
     async def delete(self, *, timeout: Timeout = 'short') -> None:

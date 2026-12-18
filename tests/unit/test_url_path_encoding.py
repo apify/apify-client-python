@@ -24,27 +24,48 @@ _PUBLIC_URL = 'https://public.example.com'
 # value that has to survive untouched. Each case is (raw value, the percent-encoded form it has to arrive as).
 _SEGMENT_CASES = [
     pytest.param('../../actor-runs/VICTIM/abort', '..%2F..%2Factor-runs%2FVICTIM%2Fabort', id='traversal'),
-    pytest.param('foo?injected=1', 'foo%3Finjected%3D1', id='query injection'),
+    pytest.param('foo?injected=1', 'foo%3Finjected%3D1', id='query-injection'),
     pytest.param('foo#frag', 'foo%23frag', id='fragment'),
     pytest.param('a/b', 'a%2Fb', id='slash'),
     pytest.param('a b', 'a%20b', id='space'),
-    pytest.param('INPUT.json', 'INPUT.json', id='ordinary value'),
+    pytest.param('INPUT.json', 'INPUT.json', id='ordinary-value'),
 ]
 
 # The same for resource IDs, which `to_safe_id` first turns into their single-segment form: a `username/name`
 # reference becomes `username~name`, and the tilde must survive the encoding untouched.
 _RESOURCE_ID_CASES = [
     pytest.param('../../actor-runs/VICTIM/abort', '..~..~actor-runs~VICTIM~abort', id='traversal'),
-    pytest.param('foo?injected=1', 'foo%3Finjected%3D1', id='query injection'),
+    pytest.param('foo?injected=1', 'foo%3Finjected%3D1', id='query-injection'),
     pytest.param('foo#frag', 'foo%23frag', id='fragment'),
     pytest.param('a b', 'a%20b', id='space'),
-    pytest.param('username/name', 'username~name', id='username-prefixed ID'),
+    pytest.param('username/name', 'username~name', id='username-prefixed-id'),
 ]
 
 _DEGENERATE_SEGMENTS = [
     pytest.param('', id='empty'),
     pytest.param('.', id='current'),
     pytest.param('..', id='parent'),
+]
+
+_CLIENT_CLASSES = [
+    pytest.param(ApifyClient, id='sync'),
+    pytest.param(ApifyClientAsync, id='async'),
+]
+
+# The `ApifyClient` getters that take a resource ID, including `user`, where only `None` means the token owner.
+_ROOT_GETTERS = [
+    pytest.param('actor', id='actor'),
+    pytest.param('build', id='build'),
+    pytest.param('dataset', id='dataset'),
+    pytest.param('key_value_store', id='key_value_store'),
+    pytest.param('log', id='log'),
+    pytest.param('request_queue', id='request_queue'),
+    pytest.param('run', id='run'),
+    pytest.param('schedule', id='schedule'),
+    pytest.param('task', id='task'),
+    pytest.param('user', id='user'),
+    pytest.param('webhook', id='webhook'),
+    pytest.param('webhook_dispatch', id='webhook_dispatch'),
 ]
 
 
@@ -400,20 +421,52 @@ def test_resource_id_is_encoded_into_a_single_path_segment(
     assert captured_targets == [f'/v2/datasets/{encoded_resource_id}']
 
 
-@pytest.mark.parametrize('resource_id', _DEGENERATE_SEGMENTS)
-def test_degenerate_resource_id_is_rejected_before_the_request(
-    *,
-    api_url: str,
-    captured_targets: list[str],
-    resource_id: str,
+@pytest.mark.parametrize('client_class', _CLIENT_CLASSES)
+@pytest.mark.parametrize('getter_name', _ROOT_GETTERS)
+def test_root_getter_rejects_an_empty_id(
+    *, client_class: type[ApifyClient | ApifyClientAsync], getter_name: str
 ) -> None:
-    """An empty or dot resource ID would address the whole collection, so it is refused instead."""
-    client = ApifyClient(token='test_token', api_url=api_url)
+    """Every root getter refuses an empty ID when it builds the client, and the error names the resource ID."""
+    client = client_class(token='test_token')
+    getter = getattr(client, getter_name)
+
+    with pytest.raises(ValueError, match='Resource ID "" cannot be used as a URL path segment'):
+        getter('')
+
+
+@pytest.mark.parametrize('resource_id', _DEGENERATE_SEGMENTS)
+def test_degenerate_resource_id_is_rejected_when_the_client_is_built(resource_id: str) -> None:
+    """An empty or dot resource ID fails at the getter call, not later at the first request."""
+    client = ApifyClient(token='test_token')
 
     with pytest.raises(ValueError, match='cannot be used as a URL path segment'):
-        client.dataset(resource_id).get()
+        client.dataset(resource_id)
 
-    assert captured_targets == []
+
+def test_nested_getter_rejects_an_empty_version_number() -> None:
+    """A nested getter refuses an empty ID too, since the check runs for every resource client."""
+    client = ApifyClient(token='test_token')
+
+    with pytest.raises(ValueError, match='Resource ID "" cannot be used as a URL path segment'):
+        client.actor('test_actor_id').version('')
+
+
+def test_nested_getter_rejects_a_dot_env_var_name() -> None:
+    """A dot environment variable name cannot turn the client into one for the whole version."""
+    client = ApifyClient(token='test_token')
+
+    with pytest.raises(ValueError, match=r'Resource ID "\.\." cannot be used as a URL path segment'):
+        client.actor('test_actor_id').version('0.1').env_var('..')
+
+
+@pytest.mark.parametrize('client_class', _CLIENT_CLASSES)
+def test_user_defaults_to_me_only_without_an_id(client_class: type[ApifyClient | ApifyClientAsync]) -> None:
+    """Only a missing user ID means the token owner, and an explicit ID is kept as given."""
+    client = client_class(token='test_token')
+
+    assert client.user().resource_id == 'me'
+    assert client.user(None).resource_id == 'me'
+    assert client.user('test_user_id').resource_id == 'test_user_id'
 
 
 def test_update_request_without_an_id_is_rejected_sync(*, api_url: str) -> None:

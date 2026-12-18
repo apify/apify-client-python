@@ -62,6 +62,12 @@ class ResourceClientBase(metaclass=WithLogDetailsClient):
         """
         if resource_path.endswith('/'):
             raise ValueError('resource_path must not end with "/"')
+        resource_id_segment = None
+        if resource_id is not None:
+            try:
+                resource_id_segment = to_path_segment(to_safe_id(resource_id))
+            except ValueError:
+                raise ValueError(f'Resource ID "{resource_id}" cannot be used as a URL path segment.') from None
 
         self._base_url = base_url
         self._api_base_url = api_base_url or base_url
@@ -70,6 +76,7 @@ class ResourceClientBase(metaclass=WithLogDetailsClient):
         self._default_params = dict(params) if params else {}
         self._resource_path = resource_path
         self._resource_id = resource_id
+        self._resource_id_segment = resource_id_segment
         self._client_registry = client_registry
 
     @property
@@ -81,8 +88,8 @@ class ResourceClientBase(metaclass=WithLogDetailsClient):
     def _resource_url(self) -> str:
         """Build the full resource URL from base URL, path, and optional ID."""
         url = f'{self._base_url}/{self._resource_path}'
-        if self._resource_id is not None:
-            url = f'{url}/{to_path_segment(to_safe_id(self._resource_id))}'
+        if self._resource_id_segment is not None:
+            url = f'{url}/{self._resource_id_segment}'
         return url
 
     @cached_property

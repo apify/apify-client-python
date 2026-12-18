@@ -73,6 +73,7 @@ from apify_client._resource_clients import (
     WebhookDispatchCollectionClientAsync,
 )
 from apify_client._utils.http import check_custom_headers, to_api_base_url
+from apify_client._utils.validation import check_not_negative
 from apify_client.http_clients import HttpClient, HttpClientAsync, ImpitHttpClient, ImpitHttpClientAsync
 from apify_client.http_compressors._resolve import resolve_compressor
 
@@ -162,12 +163,18 @@ class ApifyClient:
                 (`pip install "apify-client[zstd]"`) before that.
 
         Raises:
-            ValueError: If `max_retries` is negative.
+            ValueError: If `max_retries`, `min_delay_between_retries`, or one of the timeouts is negative.
             ImportError: If `compression` is `'brotli'` or `'zstd'` and the extra it needs is not installed, or, for
                 `'zstd'` on Python 3.14 and newer, if the Python build lacks zstd support.
         """
-        if max_retries < 0:
-            raise ValueError(f'max_retries must be a non-negative integer, got {max_retries}')
+        check_not_negative(
+            max_retries=max_retries,
+            min_delay_between_retries=min_delay_between_retries,
+            timeout_short=timeout_short,
+            timeout_medium=timeout_medium,
+            timeout_long=timeout_long,
+            timeout_max=timeout_max,
+        )
 
         # We need to do this because of mocking in tests and default mutable arguments.
         api_url = DEFAULT_API_URL if api_url is None else api_url
@@ -553,12 +560,18 @@ class ApifyClientAsync:
                 (`pip install "apify-client[zstd]"`) before that.
 
         Raises:
-            ValueError: If `max_retries` is negative.
+            ValueError: If `max_retries`, `min_delay_between_retries`, or one of the timeouts is negative.
             ImportError: If `compression` is `'brotli'` or `'zstd'` and the extra it needs is not installed, or, for
                 `'zstd'` on Python 3.14 and newer, if the Python build lacks zstd support.
         """
-        if max_retries < 0:
-            raise ValueError(f'max_retries must be a non-negative integer, got {max_retries}')
+        check_not_negative(
+            max_retries=max_retries,
+            min_delay_between_retries=min_delay_between_retries,
+            timeout_short=timeout_short,
+            timeout_medium=timeout_medium,
+            timeout_long=timeout_long,
+            timeout_max=timeout_max,
+        )
 
         # We need to do this because of mocking in tests and default mutable arguments.
         api_url = DEFAULT_API_URL if api_url is None else api_url

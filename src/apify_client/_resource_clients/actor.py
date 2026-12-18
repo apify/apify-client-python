@@ -338,8 +338,10 @@ class ActorClient(ResourceClient):
         Returns:
             The run object.
         """
-        run_input, content_type = encode_key_value_store_record_value(run_input, content_type=content_type)
+        if run_input is not None:
+            run_input, content_type = encode_key_value_store_record_value(run_input, content_type=content_type)
         run_input, wait_for_resources = prepare_resendable_body(run_input, wait_for_resources=wait_for_resources)
+        headers = {'content-type': content_type} if content_type is not None else None
 
         wait_for_finish_secs, request_timeout = self._resolve_wait_for_finish(wait_for_finish, timeout)
         request_params = self._build_params(
@@ -358,7 +360,7 @@ class ActorClient(ResourceClient):
             lambda: self._http_client.call(
                 url=self._build_url('runs'),
                 method='POST',
-                headers={'content-type': content_type},
+                headers=headers,
                 data=run_input,
                 params=request_params,
                 timeout=request_timeout,
@@ -969,8 +971,10 @@ class ActorClientAsync(ResourceClientAsync):
         Returns:
             The run object.
         """
-        run_input, content_type = encode_key_value_store_record_value(run_input, content_type=content_type)
+        if run_input is not None:
+            run_input, content_type = encode_key_value_store_record_value(run_input, content_type=content_type)
         run_input, wait_for_resources = prepare_resendable_body(run_input, wait_for_resources=wait_for_resources)
+        headers = {'content-type': content_type} if content_type is not None else None
 
         wait_for_finish_secs, request_timeout = self._resolve_wait_for_finish(wait_for_finish, timeout)
         request_params = self._build_params(
@@ -989,7 +993,7 @@ class ActorClientAsync(ResourceClientAsync):
             lambda: self._http_client.call(
                 url=self._build_url('runs'),
                 method='POST',
-                headers={'content-type': content_type},
+                headers=headers,
                 data=run_input,
                 params=request_params,
                 timeout=request_timeout,

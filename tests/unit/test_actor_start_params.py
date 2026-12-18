@@ -281,3 +281,43 @@ async def test_actor_start_streams_file_like_input_async(httpserver: HTTPServer)
     assert captured_requests[0].headers['content-type'] == 'application/json'
     assert 'content-encoding' not in captured_requests[0].headers
     assert captured_requests[0].get_data() == _STREAMED_RUN_INPUT
+
+
+def test_actor_start_without_input_sends_no_body_sync(httpserver: HTTPServer) -> None:
+    """Without `run_input`, the start request has no body and no content type."""
+    captured_requests: list[Request] = []
+
+    def capture_request(request: Request) -> Response:
+        captured_requests.append(request)
+        return Response(response=json.dumps(_create_minimal_run_response()), status=200, mimetype='application/json')
+
+    httpserver.expect_request(f'/v2/actors/{_MOCKED_ACTOR_ID}/runs', method='POST').respond_with_handler(
+        capture_request
+    )
+    client = ApifyClient(token='test_token', api_url=httpserver.url_for('/').removesuffix('/'))
+
+    client.actor(_MOCKED_ACTOR_ID).start()
+
+    assert len(captured_requests) == 1
+    assert 'content-type' not in captured_requests[0].headers
+    assert captured_requests[0].get_data() == b''
+
+
+async def test_actor_start_without_input_sends_no_body_async(httpserver: HTTPServer) -> None:
+    """Without `run_input`, the start request has no body and no content type."""
+    captured_requests: list[Request] = []
+
+    def capture_request(request: Request) -> Response:
+        captured_requests.append(request)
+        return Response(response=json.dumps(_create_minimal_run_response()), status=200, mimetype='application/json')
+
+    httpserver.expect_request(f'/v2/actors/{_MOCKED_ACTOR_ID}/runs', method='POST').respond_with_handler(
+        capture_request
+    )
+    client = ApifyClientAsync(token='test_token', api_url=httpserver.url_for('/').removesuffix('/'))
+
+    await client.actor(_MOCKED_ACTOR_ID).start()
+
+    assert len(captured_requests) == 1
+    assert 'content-type' not in captured_requests[0].headers
+    assert captured_requests[0].get_data() == b''

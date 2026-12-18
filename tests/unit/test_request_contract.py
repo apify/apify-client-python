@@ -7,6 +7,7 @@ import re
 from contextlib import AbstractContextManager, nullcontext
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
+from unittest.mock import create_autospec
 from urllib.parse import urlparse
 
 import pytest
@@ -61,22 +62,12 @@ class ApiRecorder:
     def __init__(self, httpserver: HTTPServer, monkeypatch: pytest.MonkeyPatch, case: RequestCase) -> None:
         self.case = case
         self.requests: list[Request] = []
-        self.timeouts: list[Any] = []
         httpserver.expect_request(re.compile(r'.*')).respond_with_handler(self.handle)
 
-        sync_call = HttpClient.call
-        async_call = HttpClientAsync.call
-
-        def spy_call(client: HttpClient, **kwargs: Any) -> Any:
-            self.timeouts.append(kwargs.get('timeout', 'medium'))
-            return sync_call(client, **kwargs)
-
-        async def spy_call_async(client: HttpClientAsync, **kwargs: Any) -> Any:
-            self.timeouts.append(kwargs.get('timeout', 'medium'))
-            return await async_call(client, **kwargs)
-
-        monkeypatch.setattr(HttpClient, 'call', spy_call)
-        monkeypatch.setattr(HttpClientAsync, 'call', spy_call_async)
+        self.sync_call = create_autospec(HttpClient.call, side_effect=HttpClient.call)
+        self.async_call = create_autospec(HttpClientAsync.call, side_effect=HttpClientAsync.call)
+        monkeypatch.setattr(HttpClient, 'call', self.sync_call)
+        monkeypatch.setattr(HttpClientAsync, 'call', self.async_call)
 
     def handle(self, request: Request) -> Response:
         responses = self.case.responses or (DEFAULT_RESPONSE,)
@@ -88,7 +79,9 @@ class ApiRecorder:
 
     def take(self) -> list[SentRequest]:
         """Return the requests recorded since the last call, each paired with its timeout."""
-        assert len(self.requests) == len(self.timeouts)
+        calls = [*self.sync_call.call_args_list, *self.async_call.call_args_list]
+        timeouts = [call.kwargs.get('timeout', 'medium') for call in calls]
+        assert len(self.requests) == len(timeouts)
         sent = [
             SentRequest(
                 method=request.method,
@@ -98,10 +91,11 @@ class ApiRecorder:
                 headers=dict(request.headers),
                 timeout=timeout,
             )
-            for request, timeout in zip(self.requests, self.timeouts, strict=True)
+            for request, timeout in zip(self.requests, timeouts, strict=True)
         ]
         self.requests.clear()
-        self.timeouts.clear()
+        self.sync_call.reset_mock()
+        self.async_call.reset_mock()
         return sent
 
 
@@ -233,7 +227,7 @@ def test_every_public_method_has_a_case(sync_client: ApifyClient) -> None:
 
 
 def test_every_parameter_has_a_case(sync_client: ApifyClient) -> None:
-    """Every parameter of every method with a request case is passed by at least one case."""
+    """Every parameter of every method with a request case is passed by a case or listed in `EXCLUDED_PARAMS`."""
     methods = all_public_methods()
     passed: dict[str, set[str]] = {}
     for case in CASES:
@@ -246,6 +240,11 @@ def test_every_parameter_has_a_case(sync_client: ApifyClient) -> None:
         if param not in {'self', 'timeout'} and param not in params and f'{key}.{param}' not in EXCLUDED_PARAMS
     ]
     assert missing == []
+
+    all_params = {f'{key}.{param}' for key, method in methods.items() for param in inspect.signature(method).parameters}
+    passed_params = {f'{key}.{param}' for key, params in passed.items() for param in params}
+    assert sorted(set(EXCLUDED_PARAMS) - all_params) == []
+    assert sorted(set(EXCLUDED_PARAMS) & passed_params) == []
 
 
 @pytest.mark.parametrize(

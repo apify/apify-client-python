@@ -103,3 +103,39 @@ async def test_run_metamorph_sends_no_body_for_missing_input_async(
     assert len(captured_requests) == 1
     assert captured_requests[0].headers.get('content-type') == content_type
     assert captured_requests[0].get_data() == b''
+
+
+def test_run_metamorph_sends_input_as_json_sync(httpserver: HTTPServer) -> None:
+    """A `run_input` dict is sent as the JSON body of the metamorph request."""
+    captured_requests: list[Request] = []
+
+    def capture_request(request: Request) -> Response:
+        captured_requests.append(request)
+        return Response(response=json.dumps(_create_minimal_run_response()), status=200, mimetype='application/json')
+
+    httpserver.expect_request(_METAMORPH_PATH, method='POST').respond_with_handler(capture_request)
+    client = ApifyClient(token='test_token', api_url=httpserver.url_for('/').removesuffix('/'))
+
+    client.run(_MOCKED_RUN_ID).metamorph(target_actor_id=_TARGET_ACTOR_ID, run_input={'foo': 'bar'})
+
+    assert len(captured_requests) == 1
+    assert captured_requests[0].headers['content-type'] == 'application/json; charset=utf-8'
+    assert json.loads(captured_requests[0].get_data()) == {'foo': 'bar'}
+
+
+async def test_run_metamorph_sends_input_as_json_async(httpserver: HTTPServer) -> None:
+    """A `run_input` dict is sent as the JSON body of the metamorph request."""
+    captured_requests: list[Request] = []
+
+    def capture_request(request: Request) -> Response:
+        captured_requests.append(request)
+        return Response(response=json.dumps(_create_minimal_run_response()), status=200, mimetype='application/json')
+
+    httpserver.expect_request(_METAMORPH_PATH, method='POST').respond_with_handler(capture_request)
+    client = ApifyClientAsync(token='test_token', api_url=httpserver.url_for('/').removesuffix('/'))
+
+    await client.run(_MOCKED_RUN_ID).metamorph(target_actor_id=_TARGET_ACTOR_ID, run_input={'foo': 'bar'})
+
+    assert len(captured_requests) == 1
+    assert captured_requests[0].headers['content-type'] == 'application/json; charset=utf-8'
+    assert json.loads(captured_requests[0].get_data()) == {'foo': 'bar'}

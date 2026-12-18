@@ -70,15 +70,15 @@ _DATASET_FIXTURE = {
 # Singleton sub-path endpoints — fetch a fixed path under an ID-identified parent (e.g. /schedules/{id}/log). A 404
 # always means the parent is missing, so `NotFoundError` propagates instead of collapsing to `None`.
 _SINGLETON_SUBPATH_404_CASES = [
-    pytest.param('/v2/schedules/missing/log', 'GET', lambda c: c.schedule('missing').get_log(), id='schedule_get_log'),
-    pytest.param('/v2/actor-tasks/missing/input', 'GET', lambda c: c.task('missing').get_input(), id='task_get_input'),
+    pytest.param('/v2/schedules/missing/log', 'GET', lambda c: c.schedule('missing').get_log(), id='schedule-get-log'),
+    pytest.param('/v2/actor-tasks/missing/input', 'GET', lambda c: c.task('missing').get_input(), id='task-get-input'),
     pytest.param(
         '/v2/datasets/missing/statistics',
         'GET',
         lambda c: c.dataset('missing').get_statistics(),
-        id='dataset_get_statistics',
+        id='dataset-get-statistics',
     ),
-    pytest.param('/v2/webhooks/missing/test', 'POST', lambda c: c.webhook('missing').test(), id='webhook_test'),
+    pytest.param('/v2/webhooks/missing/test', 'POST', lambda c: c.webhook('missing').test(), id='webhook-test'),
 ]
 
 
@@ -306,12 +306,12 @@ def test_apify_api_error_falls_back_for_unmapped_status(
 @pytest.mark.parametrize(
     ('status_code', 'expected_cls'),
     [
-        pytest.param(400, InvalidRequestError, id='400 → InvalidRequestError'),
-        pytest.param(401, UnauthorizedError, id='401 → UnauthorizedError'),
-        pytest.param(403, ForbiddenError, id='403 → ForbiddenError'),
-        pytest.param(404, NotFoundError, id='404 → NotFoundError'),
-        pytest.param(409, ConflictError, id='409 → ConflictError'),
-        pytest.param(429, RateLimitError, id='429 → RateLimitError'),
+        pytest.param(400, InvalidRequestError, id='400-invalid-request-error'),
+        pytest.param(401, UnauthorizedError, id='401-unauthorized-error'),
+        pytest.param(403, ForbiddenError, id='403-forbidden-error'),
+        pytest.param(404, NotFoundError, id='404-not-found-error'),
+        pytest.param(409, ConflictError, id='409-conflict-error'),
+        pytest.param(429, RateLimitError, id='429-rate-limit-error'),
     ],
 )
 def test_apify_api_error_dispatches_all_mapped_statuses(
@@ -460,8 +460,8 @@ class CustomErrorModel(pydantic.BaseModel):
 @pytest.mark.parametrize(
     ('model', 'data'),
     [
-        pytest.param(EmailModel, {'email': 'not-an-email'}, id='value error without exception in context'),
-        pytest.param(CustomErrorModel, {'value': 1}, id='custom error type'),
+        pytest.param(EmailModel, {'email': 'not-an-email'}, id='value-error-without-context-exception'),
+        pytest.param(CustomErrorModel, {'value': 1}, id='custom-error-type'),
     ],
 )
 def test_response_validation_error_keeps_errors_pydantic_cannot_rebuild(

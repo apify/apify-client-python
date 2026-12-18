@@ -10,6 +10,7 @@ from apify_client._models import ListOfStoreActors, ListOfStoreActorsResponse, S
 from apify_client._pagination import get_items_iterator, get_items_iterator_async
 from apify_client._resource_clients._resource_client import ResourceClient, ResourceClientAsync
 from apify_client._utils.http import validate_response
+from apify_client._utils.validation import check_not_negative
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
@@ -136,6 +137,7 @@ class StoreCollectionClient(ResourceClient):
         Returns:
             The list of available Actors matching the specified filters.
         """
+        check_not_negative(limit=limit, offset=offset)
         _warn_about_deprecated_arguments(search=search, sort_by=sort_by)
         return self._list_actors(
             limit=limit,
@@ -189,6 +191,7 @@ class StoreCollectionClient(ResourceClient):
         Yields:
             The Actors in the Store matching the specified filters.
         """
+        check_not_negative(limit=limit, offset=offset, chunk_size=chunk_size)
         _warn_about_deprecated_arguments(search=search, sort_by=sort_by)
 
         def _callback(*, limit: int | None = None, offset: int | None = None) -> ListOfStoreActors:
@@ -248,8 +251,9 @@ class StoreCollectionClient(ResourceClient):
             The matching Actors, best match first, and the limit the API applied.
 
         Raises:
-            ValueError: If `search` is empty.
+            ValueError: If `search` is empty or `limit` is negative.
         """
+        check_not_negative(limit=limit)
         _validate_search_query(search)
         page = self._list_actors(
             limit=limit,
@@ -344,6 +348,7 @@ class StoreCollectionClientAsync(ResourceClientAsync):
         Returns:
             The list of available Actors matching the specified filters.
         """
+        check_not_negative(limit=limit, offset=offset)
         _warn_about_deprecated_arguments(search=search, sort_by=sort_by)
         return await self._list_actors(
             limit=limit,
@@ -397,6 +402,7 @@ class StoreCollectionClientAsync(ResourceClientAsync):
         Yields:
             The Actors in the Store matching the specified filters.
         """
+        check_not_negative(limit=limit, offset=offset, chunk_size=chunk_size)
         _warn_about_deprecated_arguments(search=search, sort_by=sort_by)
 
         async def _callback(*, limit: int | None = None, offset: int | None = None) -> ListOfStoreActors:
@@ -456,8 +462,9 @@ class StoreCollectionClientAsync(ResourceClientAsync):
             The matching Actors, best match first, and the limit the API applied.
 
         Raises:
-            ValueError: If `search` is empty.
+            ValueError: If `search` is empty or `limit` is negative.
         """
+        check_not_negative(limit=limit)
         _validate_search_query(search)
         page = await self._list_actors(
             limit=limit,

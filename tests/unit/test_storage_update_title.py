@@ -36,8 +36,8 @@ _STORAGE_RESPONSE = {
 
 _STORAGES = [
     pytest.param('datasets', 'dataset', id='dataset'),
-    pytest.param('key-value-stores', 'key_value_store', id='key-value store'),
-    pytest.param('request-queues', 'request_queue', id='request queue'),
+    pytest.param('key-value-stores', 'key_value_store', id='key-value-store'),
+    pytest.param('request-queues', 'request_queue', id='request-queue'),
 ]
 
 

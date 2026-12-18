@@ -215,7 +215,7 @@ async def test_search_rejects_empty_query_async(httpserver: HTTPServer, async_cl
     ('search', 'sort_by', 'message'),
     [
         pytest.param('web scraper', None, '`search` argument is deprecated', id='search'),
-        pytest.param(None, 'popularity', '`sort_by` argument is deprecated', id='sort_by'),
+        pytest.param(None, 'popularity', '`sort_by` argument is deprecated', id='sort-by'),
     ],
 )
 def test_list_warns_about_deprecated_argument(
@@ -238,7 +238,7 @@ def test_list_warns_about_deprecated_argument(
     ('search', 'sort_by', 'message'),
     [
         pytest.param('web scraper', None, '`search` argument is deprecated', id='search'),
-        pytest.param(None, 'popularity', '`sort_by` argument is deprecated', id='sort_by'),
+        pytest.param(None, 'popularity', '`sort_by` argument is deprecated', id='sort-by'),
     ],
 )
 async def test_list_warns_about_deprecated_argument_async(

@@ -56,7 +56,7 @@ We use [ruff](https://docs.astral.sh/ruff/) for linting and formatting, [ty](htt
 
 - Write flat `def test_*()` functions, never `class Test*`, and no section-header comments between tests.
 - Almost every test gets a one-line docstring stating what it verifies, without a `Regression test:`-style prefix.
-- In `@pytest.mark.parametrize`, wrap each case in `pytest.param(..., id='...')` with an id that describes the case.
+- In `@pytest.mark.parametrize` and `@pytest.fixture(params=...)`, wrap each case in `pytest.param(..., id='...')`, never a bare value or the `ids=` argument. The id describes the case in lowercase words separated by `-`, for example `id='missing-api-token'`.
 - Use `Mock` and the `monkeypatch` fixture for test doubles, not hand-rolled stubs, counters, or flags.
 - A test that changes process-wide or event-loop-wide state restores it. Prefer `monkeypatch`; for APIs it can't patch (`loop.set_exception_handler()`, `signal.signal()`, logging config, `os.chdir()`), capture the original value and restore it in a `finally`.
 - On Windows with Python 3.12 or older, `datetime.now()` ticks in 1-15 ms steps, so two timestamps taken a few milliseconds apart can be equal. A test that asserts one timestamp is later than another injects a `Mock` clock instead of sleeping.
@@ -138,6 +138,18 @@ Publishing new versions to [PyPI](https://pypi.org/project/apify_client) is auto
 
 - **Beta releases**: On each commit to the master branch, a new beta release is automatically published. The version number is determined based on the latest release and conventional commits. The beta version suffix is incremented by 1 from the last beta release on PyPI.
 - **Stable releases**: A stable version release may be created by triggering the `release` GitHub Actions workflow. The version number is determined based on the latest release and conventional commits (`auto` release type), or it may be overridden using the `custom` release type.
+
+### When a release fails
+
+A failed release run is not rolled back. It keeps what its finished jobs did, and the remaining jobs reuse the same version and commit. To finish a stable release, re-run it:
+
+1. Find the cause. The `PyPI publish` job starts a separate `Publish to PyPI` run, and its log has the link.
+2. Fix the cause. If an external service failed, for example Sigstore while the PyPI attestations are signed, wait until it works again.
+3. Re-run the failed jobs of the release run with `gh run rerun <run-id> --failed`. This starts a new `Publish to PyPI` run for the same version.
+
+Don't delete the tag or the GitHub release, and don't revert the changelog commit.
+
+Don't re-run a failed beta release. The next commit to master publishes a new beta. A re-run computes the beta number from PyPI again, so after a newer beta is published, it would publish the older commit as the latest beta.
 
 ### Publishing to PyPI manually
 

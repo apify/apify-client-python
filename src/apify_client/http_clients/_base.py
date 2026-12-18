@@ -33,6 +33,7 @@ from apify_client._logging import LoggerOnce, log_context, logger_name
 from apify_client._statistics import ClientStatistics
 from apify_client._utils.http import is_compressible_content_type, merge_headers
 from apify_client._utils.time import to_seconds
+from apify_client._utils.validation import check_not_negative
 from apify_client.errors import ApifyApiError
 from apify_client.http_clients._streamed_body import StreamedRequestBody
 from apify_client.http_compressors._gzip import GzipHttpCompressor
@@ -154,10 +155,16 @@ class HttpClientBase:
             http_compressor: Compressor used to compress request bodies. Defaults to `GzipHttpCompressor`.
 
         Raises:
-            ValueError: If `max_retries` is negative.
+            ValueError: If `max_retries`, `min_delay_between_retries`, or one of the timeouts is negative.
         """
-        if max_retries < 0:
-            raise ValueError(f'max_retries must be a non-negative integer, got {max_retries}')
+        check_not_negative(
+            max_retries=max_retries,
+            min_delay_between_retries=min_delay_between_retries,
+            timeout_short=timeout_short,
+            timeout_medium=timeout_medium,
+            timeout_long=timeout_long,
+            timeout_max=timeout_max,
+        )
 
         self._http_compressor = http_compressor if http_compressor is not None else GzipHttpCompressor()
         self._timeout_short = timeout_short

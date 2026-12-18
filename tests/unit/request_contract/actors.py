@@ -260,7 +260,6 @@ CASES: list[RequestCase] = [
     ),
     RequestCase(
         id='actor-start-without-input',
-        known_bug='`start` without `run_input` sends a JSON `null` body, not an empty one.',
         client=lambda c: c.actor('actor-id'),
         method='start',
         requests=(ExpectedRequest('POST', '/v2/actors/actor-id/runs'),),

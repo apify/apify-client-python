@@ -239,7 +239,6 @@ CASES: list[RequestCase] = [
     ),
     RequestCase(
         id='run-metamorph',
-        known_bug='`metamorph` without `run_input` sends a JSON `null` body, not an empty one.',
         client=lambda c: c.run('run-id'),
         method='metamorph',
         kwargs={'target_actor_id': 'actor-id'},

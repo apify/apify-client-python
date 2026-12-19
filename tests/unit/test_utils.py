@@ -4,7 +4,7 @@ import gzip
 import io
 import json
 import sys
-from base64 import b64decode
+from base64 import b64decode, urlsafe_b64decode
 from datetime import timedelta
 from http import HTTPStatus
 from types import ModuleType
@@ -640,6 +640,27 @@ def test_create_storage_signature() -> None:
     # Test with version parameter
     signature_v1 = create_storage_content_signature('resource_123', 'secret_key', version=1)
     assert signature != signature_v1
+
+
+@pytest.mark.parametrize(
+    'expires_in',
+    [
+        pytest.param(timedelta(milliseconds=1001), id='one-second-and-one-millisecond'),
+        pytest.param(timedelta(milliseconds=1003), id='one-second-and-three-milliseconds'),
+        pytest.param(timedelta(milliseconds=1001, microseconds=999), id='sub-millisecond-part'),
+    ],
+)
+def test_create_storage_content_signature_signs_every_whole_millisecond_of_expiry(
+    expires_in: timedelta, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The signed expiry is the current time plus every whole millisecond of `expires_in`."""
+    monkeypatch.setattr('apify_client._utils.crypto.time', Mock(time=Mock(return_value=1_700_000_000.0)))
+
+    signature = create_storage_content_signature('resource_123', 'secret_key', expires_in=expires_in)
+
+    expires_at = 1_700_000_000_000 + expires_in // timedelta(milliseconds=1)
+    hmac_signature = create_hmac_signature('secret_key', f'0.{expires_at}.resource_123')
+    assert urlsafe_b64decode(signature).decode() == f'0.{expires_at}.{hmac_signature}'
 
 
 @pytest.mark.parametrize(

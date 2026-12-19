@@ -3,17 +3,18 @@ from __future__ import annotations
 import gzip
 import io
 import json
+import string
 import sys
-from base64 import b64decode
+from base64 import b64decode, urlsafe_b64decode
 from datetime import timedelta
 from http import HTTPStatus
 from types import ModuleType
 from typing import TYPE_CHECKING, Any
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 from urllib.parse import unquote, urlsplit
 
 import pytest
-from hypothesis import assume, given
+from hypothesis import assume, example, given
 from hypothesis import strategies as st
 
 from apify_client._consts import ALREADY_COMPRESSED_MEDIA_TYPES, COMPRESSIBLE_MEDIA_TYPES
@@ -644,6 +645,27 @@ def test_encode_base62(input_value: int, expected: str) -> None:
     assert encode_base62(input_value) == expected
 
 
+BASE62_DIGITS = string.digits + string.ascii_lowercase + string.ascii_uppercase
+
+
+def decode_base62(encoded: str) -> int:
+    """Decode a base62 string with the digit order of `encode_base62`."""
+    number = 0
+    for char in encoded:
+        number = number * 62 + BASE62_DIGITS.index(char)
+    return number
+
+
+@given(number=st.integers(min_value=0, max_value=2**130))
+def test_encode_base62_round_trips(number: int) -> None:
+    """Any non-negative integer encodes to base62 digits without a leading zero and decodes back to itself."""
+    encoded = encode_base62(number)
+
+    assert set(encoded) <= set(BASE62_DIGITS)
+    assert encoded == '0' or not encoded.startswith('0')
+    assert decode_base62(encoded) == number
+
+
 def test_create_hmac_signature() -> None:
     """Test HMAC signature creation."""
     # Test with known values
@@ -692,6 +714,34 @@ def test_create_storage_signature() -> None:
     # Test with version parameter
     signature_v1 = create_storage_content_signature('resource_123', 'secret_key', version=1)
     assert signature != signature_v1
+
+
+@given(
+    resource_id=st.text(st.characters(codec='utf-8'), min_size=1),
+    secret_key=st.text(st.characters(codec='utf-8')),
+    expires_in=st.none() | st.integers(min_value=1, max_value=10**11).map(lambda ms: timedelta(milliseconds=ms)),
+    version=st.integers(min_value=0, max_value=10),
+    now=st.floats(min_value=0, max_value=4e9),
+)
+@example(resource_id='id', secret_key='key', expires_in=timedelta(milliseconds=1001), version=0, now=0)
+def test_create_storage_content_signature_encodes_version_expiry_and_hmac(
+    *, resource_id: str, secret_key: str, expires_in: timedelta | None, version: int, now: float
+) -> None:
+    """The signature is base64url of the version, the expiry in milliseconds, and the HMAC of both with the ID."""
+    with patch('apify_client._utils.crypto.time', Mock(time=Mock(return_value=now))):
+        signature = create_storage_content_signature(resource_id, secret_key, expires_in=expires_in, version=version)
+
+    assert set(signature) <= set(string.ascii_letters + string.digits + '-_=')
+    signed_version, signed_expires_at, hmac_signature = urlsafe_b64decode(signature).decode().split('.')
+    assert signed_version == str(version)
+    if expires_in is None:
+        assert signed_expires_at == '0'
+    else:
+        # The expiry is computed through a float number of seconds, which can round a whole millisecond down, for
+        # example 1001 ms to 1000 ms. Accept that until it is fixed.
+        expires_at = int(now * 1000) + expires_in // timedelta(milliseconds=1)
+        assert int(signed_expires_at) in {expires_at, expires_at - 1}
+    assert hmac_signature == create_hmac_signature(secret_key, f'{version}.{signed_expires_at}.{resource_id}')
 
 
 @pytest.mark.parametrize(

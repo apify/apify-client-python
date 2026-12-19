@@ -2,11 +2,15 @@ from __future__ import annotations
 
 import json
 import os
+import sys
+import warnings
+from functools import wraps
 from typing import TYPE_CHECKING, Any
 from unittest.mock import Mock
 
 import pytest
 from filelock import FileLock
+from pydantic import BaseModel
 
 from .._utils import (
     TOKEN_ENV_VAR,
@@ -21,7 +25,9 @@ from .._utils import (
     open_apify_client,
 )
 from apify_client import ApifyClient, ApifyClientAsync
+from apify_client._resource_clients import user as user_module
 from apify_client._utils.crypto import create_hmac_signature, create_storage_content_signature
+from apify_client._utils.http import validate_response
 from apify_client.http_clients import (
     Httpx2HttpClient,
     Httpx2HttpClientAsync,
@@ -36,7 +42,66 @@ from apify_client.http_compressors import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncGenerator, Generator
+    from collections.abc import AsyncGenerator, Callable, Generator
+
+FREE_FORM_MODELS = frozenset({'Datasets', 'KeyValueStores', 'RequestQueues'})
+"""Models whose undeclared keys are user-defined names, such as storage aliases, and not API fields."""
+
+
+class UnknownResponseFieldWarning(UserWarning):
+    """An API response has a field that its model does not declare."""
+
+
+def find_unknown_fields(value: Any, found: set[str]) -> None:
+    """Add the undeclared fields of every model in `value` to `found`, as `Model.field`.
+
+    A model without declared fields holds user data, such as a task input or request user data, so its keys are skipped.
+    """
+    if isinstance(value, BaseModel):
+        model_class = type(value)
+        if value.model_extra and model_class.model_fields and model_class.__name__ not in FREE_FORM_MODELS:
+            found.update(f'{model_class.__name__}.{key}' for key in value.model_extra)
+        for field_name in model_class.model_fields:
+            find_unknown_fields(getattr(value, field_name), found)
+    elif isinstance(value, list | tuple):
+        for item in value:
+            find_unknown_fields(item, found)
+    elif isinstance(value, dict):
+        for item in value.values():
+            find_unknown_fields(item, found)
+
+
+def warn_on_unknown_fields(parse: Callable[..., Any]) -> Callable[..., Any]:
+    """Wrap a response parser to warn when the parsed models have undeclared fields."""
+
+    @wraps(parse)
+    def wrapper(*args: Any, **kwargs: Any) -> Any:
+        result = parse(*args, **kwargs)
+        found: set[str] = set()
+        find_unknown_fields(result, found)
+        if found:
+            warnings.warn(
+                f'API response has fields the models do not declare: {", ".join(sorted(found))}',
+                UnknownResponseFieldWarning,
+                stacklevel=2,
+            )
+        return result
+
+    return wrapper
+
+
+@pytest.fixture(autouse=True)
+def check_response_fields(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Warn when the API returns a field that the generated models do not declare.
+
+    The OpenAPI specification can lag behind the API. Pydantic keeps such a field in `model_extra`, so without this
+    check the gap goes unnoticed. The pytest warnings summary lists every such field once, with the tests that saw it.
+    """
+    checked_validate_response = warn_on_unknown_fields(validate_response)
+    for name, module in list(sys.modules.items()):
+        if name.startswith('apify_client.') and getattr(module, 'validate_response', None) is validate_response:
+            monkeypatch.setattr(module, 'validate_response', checked_validate_response)
+    monkeypatch.setattr(user_module, '_parse_user_info', warn_on_unknown_fields(user_module._parse_user_info))
 
 
 @pytest.fixture(scope='session')

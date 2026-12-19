@@ -135,6 +135,7 @@ def test_items_iterator_yields_requested_rows_when_count_lags(
 
 
 def make_key(key: str) -> KeyValueStoreKey:
+    """Make a key-value store key item with the given key."""
     return KeyValueStoreKey(key=key, size=1, record_public_url=f'https://api.apify.com/v2/records/{key}')
 
 

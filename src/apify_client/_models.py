@@ -182,7 +182,7 @@ class ActorDefinition(BaseModel):
     """
     readme: str | None = None
     """
-    The path to the README file for the Actor, relative to the `.actor/` directory.
+    The content of the Actor's README file. The `readme` field in `.actor/actor.json` holds a path, and the build replaces it with the file content.
     """
     input: dict[str, Any] | None = None
     """
@@ -194,7 +194,7 @@ class ActorDefinition(BaseModel):
     """
     changelog: str | None = None
     """
-    The path to the CHANGELOG file displayed in the Actor's information tab, relative to the `.actor/` directory.
+    The content of the Actor's CHANGELOG file, displayed in the Actor's information tab. The `changelog` field in `.actor/actor.json` holds a path, and the build replaces it with the file content.
     """
     storages: Storages | None = None
     default_memory_mbytes: str | int | None = None
@@ -343,6 +343,9 @@ class ActorResource(BaseModel):
     Short description of the Actor, displayed in Apify Store and Console.
     """
     restart_on_error: Annotated[bool | None, Field(deprecated=True, examples=[False])] = None
+    """
+    Deprecated. Use `defaultRunOptions.restartOnError` instead.
+    """
     is_public: Annotated[bool, Field(examples=[False])]
     """
     Whether the Actor is available to users in Apify Store.
@@ -746,10 +749,19 @@ class Build(BaseModel):
     Platform usage costs breakdown in USD for this build. Requires authentication token to access.
     """
     input_schema: Annotated[str | None, Field(deprecated=True, examples=['{\\n  "title": "Schema for ... }'])] = None
+    """
+    Deprecated. Use `actorDefinition.input` instead.
+    """
     readme: Annotated[str | None, Field(deprecated=True, examples=['# Magic Actor\\nThis Actor is magic.'])] = None
+    """
+    Deprecated. Use `actorDefinition.readme` instead.
+    """
     changelog: Annotated[
         str | None, Field(deprecated=True, examples=['# Changelog\\n## 0.1.1\\n- Initial release'])
     ] = None
+    """
+    Deprecated. Use `actorDefinition.changelog` instead.
+    """
     exit_code: Annotated[int | None, Field(examples=[0])] = None
     """
     Exit code of the build process. Set when the build finishes.
@@ -990,6 +1002,9 @@ class CreateActorRequest(BaseModel):
     Description of the Actor to display by search engines such as Google. Recommended length is 140-156 characters.
     """
     restart_on_error: Annotated[bool | None, Field(deprecated=True, examples=[False])] = None
+    """
+    Deprecated. Use `defaultRunOptions.restartOnError` instead.
+    """
     versions: Annotated[list[CreateVersionRequest] | None, Field(min_length=1)] = None
     """
     An array of `Version` objects. Each object represents a specific version of the Actor's source code: its location, builds, and environment configuration.
@@ -1818,7 +1833,12 @@ class FaqItem(BaseModel):
 
 @docs_group('Models')
 class FlatPricePerMonthActorPricingInfo(CommonActorPricingInfo):
-    """Rental pricing model, which is no longer supported."""
+    """Rental pricing model, which is no longer supported. Use `PAY_PER_EVENT`
+    (PayPerEventActorPricingInfo), `PRICE_PER_DATASET_ITEM`
+    (PricePerDatasetItemActorPricingInfo) or `FREE` (FreeActorPricingInfo)
+    instead.
+
+    """
 
     model_config = ConfigDict(
         extra='allow',
@@ -4638,6 +4658,9 @@ class UpdateActorRequest(BaseModel):
     Human-readable name of the Actor, displayed in Apify Store and Console. Can contain spaces and capital letters. Recommended length is 40-50 characters. You can change this title without affecting the Actor's URL or SEO.
     """
     restart_on_error: Annotated[bool | None, Field(deprecated=True, examples=[False])] = None
+    """
+    Deprecated. Use `defaultRunOptions.restartOnError` instead.
+    """
     versions: Annotated[list[CreateVersionRequest] | None, Field(min_length=1)] = None
     """
     An array of `Version` objects. Each object represents a specific version of the Actor's source code: its location, builds, and environment configuration.

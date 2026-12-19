@@ -10,9 +10,13 @@ from http import HTTPStatus
 from types import ModuleType
 from typing import TYPE_CHECKING, Any
 from unittest.mock import Mock
+from urllib.parse import unquote, urlsplit
 
 import pytest
+from hypothesis import assume, given
+from hypothesis import strategies as st
 
+from apify_client._consts import ALREADY_COMPRESSED_MEDIA_TYPES, COMPRESSIBLE_MEDIA_TYPES
 from apify_client._models import CreateWebhookRequest, WebhookCondition
 from apify_client._resource_clients._resource_client import ResourceClientBase
 from apify_client._utils.crypto import create_hmac_signature, create_storage_content_signature, encode_base62
@@ -23,6 +27,7 @@ from apify_client._utils.http import (
     merge_headers,
     response_to_dict,
     response_to_list,
+    to_api_base_url,
     to_path_segment,
     to_safe_id,
 )
@@ -135,6 +140,36 @@ def test_to_path_segment_rejects_degenerate_values(value: str) -> None:
     """An empty or dot value cannot address anything inside a path segment, so it is refused outright."""
     with pytest.raises(ValueError, match='cannot be used as a URL path segment'):
         to_path_segment(value)
+
+
+@given(value=st.text(st.characters(codec='utf-8')))
+def test_to_path_segment_keeps_any_value_in_one_segment(value: str) -> None:
+    """Any value except the degenerate ones becomes exactly one path segment that decodes back to the value."""
+    assume(value not in {'', '.', '..'})
+    url = f'https://api.apify.com/v2/key-value-stores/store-id/records/{to_path_segment(value)}'
+
+    parts = urlsplit(url)
+
+    assert parts.query == ''
+    assert parts.fragment == ''
+    assert parts.path.startswith('/v2/key-value-stores/store-id/records/')
+    assert unquote(parts.path.rsplit('/', 1)[1]) == value
+
+
+@given(
+    host=st.sampled_from(['https://api.apify.com', 'http://localhost:3000', 'https://v2.example.com']),
+    path=st.lists(st.sampled_from(['', 'v2', 'v1', 'api', 'v2x', 'xv2']), max_size=4).map('/'.join),
+    trailing_slashes=st.text(alphabet='/', max_size=2),
+)
+def test_to_api_base_url_appends_version_once(host: str, path: str, trailing_slashes: str) -> None:
+    """The base URL ends with one `/v2` segment and no slash, and resolving it again does not change it."""
+    url = f'{host}/{path}{trailing_slashes}' if path else f'{host}{trailing_slashes}'
+
+    base_url = to_api_base_url(url)
+
+    assert base_url.endswith('/v2')
+    assert base_url in {url.rstrip('/'), f'{url.rstrip("/")}/v2'}
+    assert to_api_base_url(base_url) == base_url
 
 
 @pytest.mark.parametrize(
@@ -508,6 +543,23 @@ def test_encode_key_value_store_record_value_non_encodable_with_explicit_content
 def test_is_compressible_content_type(content_type: str | None, *, expected: bool) -> None:
     """Already-compressed media types are reported as not worth compressing, everything else as compressible."""
     assert is_compressible_content_type(content_type) is expected
+
+
+@given(
+    media_type=st.sampled_from(
+        sorted([*ALREADY_COMPRESSED_MEDIA_TYPES, *COMPRESSIBLE_MEDIA_TYPES, 'image/png', 'text/html', 'image/svg+xml'])
+    ),
+    case=st.sampled_from([str.lower, str.upper, str.title, str.swapcase]),
+    parameters=st.sampled_from(['', ';', '; charset=utf-8', ';charset="UTF-8"; q=1']),
+    padding=st.text(alphabet=' \t', max_size=2),
+)
+def test_is_compressible_content_type_ignores_case_and_parameters(
+    *, media_type: str, case: Callable[[str], str], parameters: str, padding: str
+) -> None:
+    """Letter case, parameters, and surrounding whitespace do not change whether a media type is compressible."""
+    content_type = f'{padding}{case(media_type)}{padding}{parameters}'
+
+    assert is_compressible_content_type(content_type) is is_compressible_content_type(media_type)
 
 
 def test_response_to_dict() -> None:

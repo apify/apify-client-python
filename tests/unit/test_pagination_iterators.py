@@ -36,8 +36,7 @@ class PagingArguments(NamedTuple):
 def paging_arguments(draw: st.DrawFn, size: int) -> PagingArguments:
     """Draw paging arguments for a collection of `size` rows or items.
 
-    The arguments stay near `size`, and `chunk_size` is mostly small, so the collection spans several pages. The public
-    callers always send a `chunk_size`.
+    The arguments stay near `size`, and `chunk_size` is mostly small, so the collection spans several pages.
     """
     counts = st.none() | st.integers(min_value=0, max_value=size + 2)
     chunk_sizes = st.integers(min_value=1, max_value=4) | counts

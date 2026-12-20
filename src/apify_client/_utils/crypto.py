@@ -5,12 +5,7 @@ import hmac
 import string
 import time
 from base64 import urlsafe_b64encode
-from typing import TYPE_CHECKING
-
-from apify_client._utils.time import to_seconds
-
-if TYPE_CHECKING:
-    from datetime import timedelta
+from datetime import timedelta
 
 _BASE62_CHARSET = string.digits + string.ascii_letters
 
@@ -78,7 +73,7 @@ def create_storage_content_signature(
     Returns:
         The base64url-encoded signature string.
     """
-    expires_at = int(time.time() * 1000) + int(to_seconds(expires_in) * 1000) if expires_in is not None else 0
+    expires_at = int(time.time() * 1000) + expires_in // timedelta(milliseconds=1) if expires_in is not None else 0
 
     message_to_sign = f'{version}.{expires_at}.{resource_id}'
     hmac_sig = create_hmac_signature(url_signing_secret_key, message_to_sign)

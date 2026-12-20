@@ -745,6 +745,27 @@ def test_create_storage_content_signature_encodes_version_expiry_and_hmac(
 
 
 @pytest.mark.parametrize(
+    ('expires_in', 'expires_in_ms'),
+    [
+        pytest.param(timedelta(milliseconds=1001), 1001, id='one-second-and-one-millisecond'),
+        pytest.param(timedelta(milliseconds=1003), 1003, id='one-second-and-three-milliseconds'),
+        pytest.param(timedelta(milliseconds=1001, microseconds=999), 1001, id='sub-millisecond-part'),
+    ],
+)
+def test_create_storage_content_signature_signs_every_whole_millisecond_of_expiry(
+    expires_in: timedelta, expires_in_ms: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The signed expiry is the current time plus every whole millisecond of `expires_in`."""
+    monkeypatch.setattr('apify_client._utils.crypto.time', Mock(time=Mock(return_value=1_700_000_000.0)))
+
+    signature = create_storage_content_signature('resource_123', 'secret_key', expires_in=expires_in)
+
+    expires_at = 1_700_000_000_000 + expires_in_ms
+    hmac_signature = create_hmac_signature('secret_key', f'0.{expires_at}.resource_123')
+    assert urlsafe_b64decode(signature).decode() == f'0.{expires_at}.{hmac_signature}'
+
+
+@pytest.mark.parametrize(
     ('base', 'override', 'expected'),
     [
         pytest.param(None, None, {}, id='both-none'),

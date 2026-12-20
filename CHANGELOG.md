@@ -10,6 +10,7 @@ All notable changes to this project will be documented in this file.
 
 - Send `pricing_infos` datetimes in ISO 8601 format ([#1307](https://github.com/apify/apify-client-python/pull/1307)) ([2a973d4](https://github.com/apify/apify-client-python/commit/2a973d4f17e31947e683ad8c280ccfde91ec103d)) by [@vdusek](https://github.com/vdusek)
 - Send non-JSON values in `pricing_infos` as strings ([#1309](https://github.com/apify/apify-client-python/pull/1309)) ([af9d365](https://github.com/apify/apify-client-python/commit/af9d365cb7e59c958abba7481ced4742ff70f8f4)) by [@vdusek](https://github.com/vdusek)
+- Do not shorten `expires_in` of signed storage URLs by 1 ms ([#1314](https://github.com/apify/apify-client-python/pull/1314)) ([a685332](https://github.com/apify/apify-client-python/commit/a685332cd6607e54f1404f1dc84a341e6f78b69e)) by [@vdusek](https://github.com/vdusek)
 
 <!-- git-cliff-unreleased-end -->
 

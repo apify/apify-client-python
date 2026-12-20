@@ -158,12 +158,20 @@ def make_keys_callback(keys: list[str], *, api_page_size: int) -> Callable[..., 
     return callback
 
 
-@given(
-    keys=st.sets(st.text(alphabet='abc', min_size=1, max_size=3), max_size=30).map(sorted),
-    api_page_size=API_PAGE_SIZES,
-    cursor=st.none() | st.text(alphabet='abc', min_size=1, max_size=3),
-    data=st.data(),
-)
+KEYS = st.sets(st.text(alphabet='abc', min_size=1, max_size=3), max_size=30).map(sorted)
+"""Sorted, unique key-value store keys."""
+
+START_CURSORS = st.none() | st.text(alphabet='abc', min_size=1, max_size=3)
+"""Keys to start iterating after, which may or may not be in the store."""
+
+
+def expected_keys(keys: list[str], *, cursor: str | None, limit: int | None) -> list[str]:
+    """Return the keys after `cursor`, at most `limit` of them."""
+    remaining = keys[bisect_right(keys, cursor) :] if cursor is not None else keys
+    return remaining[:limit] if limit else remaining
+
+
+@given(keys=KEYS, api_page_size=API_PAGE_SIZES, cursor=START_CURSORS, data=st.data())
 def test_cursor_iterator_yields_keys_after_cursor(
     *, keys: list[str], api_page_size: int, cursor: str | None, data: st.DataObject
 ) -> None:
@@ -174,8 +182,26 @@ def test_cursor_iterator_yields_keys_after_cursor(
     iterator = get_cursor_iterator(callback, cursor=cursor, limit=arguments.limit, chunk_size=arguments.chunk_size)
     items = list(iterator)
 
-    remaining = keys[bisect_right(keys, cursor) :] if cursor is not None else keys
-    assert [item.key for item in items] == (remaining[: arguments.limit] if arguments.limit else remaining)
+    assert [item.key for item in items] == expected_keys(keys, cursor=cursor, limit=arguments.limit)
+
+
+@given(keys=KEYS, api_page_size=API_PAGE_SIZES, cursor=START_CURSORS, data=st.data())
+async def test_cursor_iterator_async_yields_keys_after_cursor(
+    *, keys: list[str], api_page_size: int, cursor: str | None, data: st.DataObject
+) -> None:
+    """The async cursor iterator yields the keys after the start cursor once and in order, at most `limit` of them."""
+    arguments = data.draw(paging_arguments(len(keys)))
+    callback = make_keys_callback(keys, api_page_size=api_page_size)
+
+    async def async_callback(*, limit: int, cursor: str | None) -> ListOfKeys:
+        return callback(limit=limit, cursor=cursor)
+
+    iterator = get_cursor_iterator_async(
+        async_callback, cursor=cursor, limit=arguments.limit, chunk_size=arguments.chunk_size
+    )
+    items = [item async for item in iterator]
+
+    assert [item.key for item in items] == expected_keys(keys, cursor=cursor, limit=arguments.limit)
 
 
 def make_requests_callback(request_count: int, *, api_page_size: int) -> Callable[..., ListOfRequests]:
@@ -202,6 +228,25 @@ def make_requests_callback(request_count: int, *, api_page_size: int) -> Callabl
     return callback
 
 
+def expected_request_ids(request_count: int, *, limit: int | None) -> list[str]:
+    """Return the IDs of the first `limit` requests, or of all of them without a limit."""
+    request_ids = [str(index) for index in range(request_count)]
+    return request_ids[:limit] if limit else request_ids
+
+
+@given(request_count=st.integers(min_value=0, max_value=30), api_page_size=API_PAGE_SIZES, data=st.data())
+def test_cursor_iterator_yields_each_request_once(
+    *, request_count: int, api_page_size: int, data: st.DataObject
+) -> None:
+    """The cursor iterator yields each request once and in order, at most `limit` of them."""
+    arguments = data.draw(paging_arguments(request_count))
+    callback = make_requests_callback(request_count, api_page_size=api_page_size)
+
+    items = list(get_cursor_iterator(callback, limit=arguments.limit, chunk_size=arguments.chunk_size))
+
+    assert [item.id for item in items] == expected_request_ids(request_count, limit=arguments.limit)
+
+
 @given(request_count=st.integers(min_value=0, max_value=30), api_page_size=API_PAGE_SIZES, data=st.data())
 async def test_cursor_iterator_async_yields_each_request_once(
     *, request_count: int, api_page_size: int, data: st.DataObject
@@ -216,5 +261,4 @@ async def test_cursor_iterator_async_yields_each_request_once(
     iterator = get_cursor_iterator_async(async_callback, limit=arguments.limit, chunk_size=arguments.chunk_size)
     items = [item async for item in iterator]
 
-    expected = [str(index) for index in range(request_count)]
-    assert [item.id for item in items] == (expected[: arguments.limit] if arguments.limit else expected)
+    assert [item.id for item in items] == expected_request_ids(request_count, limit=arguments.limit)

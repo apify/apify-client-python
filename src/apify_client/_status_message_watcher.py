@@ -102,7 +102,10 @@ class StatusMessageWatcherAsync(StatusMessageWatcherBase):
         try:
             await self._logging_task
         except asyncio.CancelledError:
-            pass
+            # Swallow the task's own cancellation, but let a cancellation of the caller propagate.
+            current = asyncio.current_task()
+            if current is not None and current.cancelling():
+                raise
         finally:
             self._logging_task = None
 

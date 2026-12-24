@@ -59,7 +59,7 @@ You can enable and customize this behavior using the following arguments of `bat
 - `max_unprocessed_requests_retries`: Defines the maximum number of retries, 0 by default. Set it to a positive number to enable retries.
 - `min_delay_between_unprocessed_requests_retries`: Sets the minimum delay before the first retry as a `timedelta`, 500 milliseconds by default. Each later retry waits about twice as long as the one before it.
 
-Requests that are still unprocessed after the last retry are returned in `unprocessed_requests`. If a retry call fails, the client logs the error and returns the requests it didn't add as unprocessed.
+Requests that are still unprocessed after the last retry are returned in `unprocessed_requests`. If a call that adds a batch fails, whether it's the first one or a retry, the client logs the error and returns the requests it didn't add as unprocessed. Check `unprocessed_requests` to see what's missing, because the method doesn't raise in this case. A response that doesn't match the expected model is still raised.
 
 <Tabs>
     <TabItem value="AsyncExample" label="Async client" default>

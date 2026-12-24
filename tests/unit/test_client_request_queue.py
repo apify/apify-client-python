@@ -16,7 +16,6 @@ from werkzeug.wrappers import Response
 from apify_client import ApifyClient, ApifyClientAsync
 from apify_client._models import RequestToDelete
 from apify_client._resource_clients.request_queue import _compute_retry_delay_seconds
-from apify_client.errors import ApifyApiError
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -54,8 +53,8 @@ _PARTIALLY_ADDED_BATCH_RESPONSE_CONTENT = """{
 }"""
 
 
-async def test_batch_not_processed_raises_exception_async(httpserver: HTTPServer) -> None:
-    """Test that client exceptions are not silently ignored"""
+async def test_batch_not_processed_is_returned_as_unprocessed_async(httpserver: HTTPServer) -> None:
+    """A failed first call returns the requests of its batch as unprocessed."""
     server_url = httpserver.url_for('/').removesuffix('/')
     client = ApifyClientAsync(
         token='placeholder_token',
@@ -69,8 +68,10 @@ async def test_batch_not_processed_raises_exception_async(httpserver: HTTPServer
     ]
     rq_client = client.request_queue(request_queue_id='whatever')
 
-    with pytest.raises(ApifyApiError):
-        await rq_client.batch_add_requests(requests=requests)
+    result = await rq_client.batch_add_requests(requests=requests)
+
+    assert result.processed_requests == []
+    assert [req.unique_key for req in result.unprocessed_requests] == [req['unique_key'] for req in requests]
 
 
 async def test_batch_processed_partially_async(httpserver: HTTPServer) -> None:
@@ -111,8 +112,8 @@ async def test_batch_processed_partially_async(httpserver: HTTPServer) -> None:
     assert client.stats.rate_limit_errors == {0: 1, 1: 1, 2: 1, 3: 1}
 
 
-def test_batch_not_processed_raises_exception_sync(httpserver: HTTPServer) -> None:
-    """Test that client exceptions are not silently ignored"""
+def test_batch_not_processed_is_returned_as_unprocessed_sync(httpserver: HTTPServer) -> None:
+    """A failed first call returns the requests of its batch as unprocessed."""
     server_url = httpserver.url_for('/').removesuffix('/')
     client = ApifyClient(
         token='placeholder_token',
@@ -127,8 +128,10 @@ def test_batch_not_processed_raises_exception_sync(httpserver: HTTPServer) -> No
     ]
     rq_client = client.request_queue(request_queue_id='whatever')
 
-    with pytest.raises(ApifyApiError):
-        rq_client.batch_add_requests(requests=requests)
+    result = rq_client.batch_add_requests(requests=requests)
+
+    assert result.processed_requests == []
+    assert [req.unique_key for req in result.unprocessed_requests] == [req['unique_key'] for req in requests]
 
 
 def _make_large_requests() -> list[RequestWithoutIdDict]:
@@ -921,3 +924,45 @@ def test_add_request_requires_unique_key_and_url_sync(httpserver: HTTPServer) ->
 
     assert {error['loc'][0] for error in exc_info.value.errors()} == {'uniqueKey', 'url'}
     assert httpserver.log == []
+
+
+async def test_batch_add_requests_failed_batch_keeps_other_results_async(httpserver: HTTPServer) -> None:
+    """A batch that fails on its first call does not lose the results of the other batches."""
+    server_url = httpserver.url_for('/').removesuffix('/')
+    client = ApifyClientAsync(token='placeholder_token', api_url=server_url, api_public_url=server_url)
+
+    payloads: list[bytes] = []
+    httpserver.expect_oneshot_request(re.compile(r'.*'), method='POST').respond_with_data(status=401)
+    httpserver.expect_request(re.compile(r'.*'), method='POST').respond_with_handler(
+        _payload_capturing_handler(payloads)
+    )
+
+    result = await client.request_queue('whatever').batch_add_requests(requests=_make_large_requests())
+
+    # Every request is either in the batch that was still sent or reported as unprocessed.
+    assert len(payloads) == 1
+    sent = [request['uniqueKey'] for request in json.loads(payloads[0])]
+    unprocessed = [request.unique_key for request in result.unprocessed_requests]
+    assert unprocessed
+    assert sorted(sent + unprocessed) == [request['unique_key'] for request in _make_large_requests()]
+
+
+def test_batch_add_requests_failed_batch_keeps_other_results_sync(httpserver: HTTPServer) -> None:
+    """A batch that fails on its first call does not lose the results of the other batches."""
+    server_url = httpserver.url_for('/').removesuffix('/')
+    client = ApifyClient(token='placeholder_token', api_url=server_url, api_public_url=server_url)
+
+    payloads: list[bytes] = []
+    httpserver.expect_oneshot_request(re.compile(r'.*'), method='POST').respond_with_data(status=401)
+    httpserver.expect_request(re.compile(r'.*'), method='POST').respond_with_handler(
+        _payload_capturing_handler(payloads)
+    )
+
+    result = client.request_queue('whatever').batch_add_requests(requests=_make_large_requests())
+
+    # Every request is either in the batch that was still sent or reported as unprocessed.
+    assert len(payloads) == 1
+    sent = [request['uniqueKey'] for request in json.loads(payloads[0])]
+    unprocessed = [request.unique_key for request in result.unprocessed_requests]
+    assert unprocessed
+    assert sorted(sent + unprocessed) == [request['unique_key'] for request in _make_large_requests()]

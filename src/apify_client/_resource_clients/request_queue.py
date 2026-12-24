@@ -134,6 +134,15 @@ def _remaining_batch_items(
     return [item for item in remaining_items if item[0] not in processed_keys]
 
 
+def _to_unprocessed_requests(items: list[tuple[str, bytes]]) -> list[UnprocessedRequest]:
+    """Describe the items of a batch whose first call failed as unprocessed requests."""
+    requests = [json.loads(payload) for _, payload in items]
+    return [
+        UnprocessedRequest(unique_key=request['uniqueKey'], url=request['url'], method=request.get('method'))
+        for request in requests
+    ]
+
+
 @docs_group('Resource clients')
 class RequestQueueClient(ResourceClient):
     """Sub-client for managing a specific request queue.
@@ -470,9 +479,9 @@ class RequestQueueClient(ResourceClient):
         """Add requests to the request queue in batches.
 
         Requests are split into batches based on size and processed in parallel. Requests that the API reports as
-        unprocessed are retried with exponential backoff. If the first call for a batch fails, the error is raised. If
-        a retry call fails, the error is logged and the requests not added yet are returned as unprocessed. A response
-        that does not match the expected model is always raised.
+        unprocessed are retried with exponential backoff. If a call fails, the error is logged and the requests of its
+        batch that were not added are returned as unprocessed; the other batches are still sent. A response that does
+        not match the expected model is always raised.
 
         https://docs.apify.com/api/v2#/reference/request-queues/batch-request-operations/add-requests
 
@@ -546,10 +555,12 @@ class RequestQueueClient(ResourceClient):
                     raise
                 except Exception:
                     if attempt == 0:
-                        raise
-                    logger.exception(
-                        'Failed to retry unprocessed requests in request queue batch; returning partial result.'
-                    )
+                        logger.exception('Failed to add a request queue batch; returning it as unprocessed.')
+                        batch_unprocessed_requests = _to_unprocessed_requests(remaining_items)
+                    else:
+                        logger.exception(
+                            'Failed to retry unprocessed requests in request queue batch; returning partial result.'
+                        )
                     break
 
                 processed_requests.extend(batch_response.data.processed_requests)
@@ -1072,10 +1083,12 @@ class RequestQueueClientAsync(ResourceClientAsync):
                         raise
                     except Exception:
                         if attempt == 0:
-                            raise
-                        logger.exception(
-                            'Failed to retry unprocessed requests in request queue batch; returning partial result.'
-                        )
+                            logger.exception('Failed to add a request queue batch; returning it as unprocessed.')
+                            batch_unprocessed_requests = _to_unprocessed_requests(remaining_items)
+                        else:
+                            logger.exception(
+                                'Failed to retry unprocessed requests in request queue batch; returning partial result.'
+                            )
                         break
 
                     processed_requests.extend(batch_response.data.processed_requests)
@@ -1119,9 +1132,9 @@ class RequestQueueClientAsync(ResourceClientAsync):
         """Add requests to the request queue in batches.
 
         Requests are split into batches based on size and processed in parallel. Requests that the API reports as
-        unprocessed are retried with exponential backoff. If the first call for a batch fails, the error is raised. If
-        a retry call fails, the error is logged and the requests not added yet are returned as unprocessed. A response
-        that does not match the expected model is always raised.
+        unprocessed are retried with exponential backoff. If a call fails, the error is logged and the requests of its
+        batch that were not added are returned as unprocessed; the other batches are still sent. A response that does
+        not match the expected model is always raised.
 
         https://docs.apify.com/api/v2#/reference/request-queues/batch-request-operations/add-requests
 

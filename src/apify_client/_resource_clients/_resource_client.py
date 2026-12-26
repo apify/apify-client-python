@@ -131,20 +131,41 @@ class ResourceClientBase(metaclass=WithLogDetailsClient):
 
         return url
 
-    def _build_public_url(self, path: str, params: QueryParams) -> str:
+    def _build_public_url(
+        self,
+        path: str,
+        params: QueryParams,
+        *,
+        public_resource_path: str | None = None,
+        resolved_resource_id: str | None = None,
+    ) -> str:
         """Build a public resource URL with API-normalized query params.
 
         Normalizes `params` the same way the HTTP request path does (bool -> true/false, list -> comma-joined,
         datetime -> ISO 8601 Zulu) so the shareable URL matches what the client would send over the wire.
 
+        For chained clients without `resource_id` (e.g. `client.run(...).dataset()`), builds the canonical
+        top-level public URL from `public_resource_path` and `resolved_resource_id`.
+
         Args:
             path: Path segment appended to the resource URL (e.g. 'items', 'keys').
             params: Query parameters to normalize and append.
+            public_resource_path: Top-level resource path (e.g. 'datasets', 'key-value-stores') used when
+                `self._resource_id` is `None`.
+            resolved_resource_id: Resource ID fetched from the API, used when `self._resource_id` is `None`.
 
         Returns:
             The public URL with a normalized query string.
         """
-        public_url = urlparse(self._build_url(path, public=True))
+        if self._resource_id_segment is None:
+            if resolved_resource_id is None or public_resource_path is None:
+                raise ValueError('Cannot generate a public URL without a resource ID.')
+            resource_id_segment = to_path_segment(to_safe_id(resolved_resource_id))
+            base_public_url = f'{self._public_base_url}/{public_resource_path}/{resource_id_segment}/{path}'
+        else:
+            base_public_url = self._build_url(path, public=True)
+
+        public_url = urlparse(base_public_url)
         filtered_params = self._http_client._parse_params(params)  # noqa: SLF001
         if filtered_params:
             public_url = public_url._replace(query=urlencode(filtered_params))

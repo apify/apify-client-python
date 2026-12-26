@@ -417,3 +417,153 @@ def test_dataset_public_url_signs_positive_expires_in() -> None:
     signature = parse_qs(urlparse(public_url).query)['signature'][0]
     _, expires_at, _ = urlsafe_b64decode(signature).decode().split('.')
     assert int(expires_at) > 0
+
+
+@parametrized_api_urls
+def test_chained_dataset_public_url_sync(api_url: str, api_public_url: str | None) -> None:
+    """Chained dataset client resolves the dataset ID and omits last_run default params."""
+    client = ApifyClient(token='dummy-token', api_url=api_url, api_public_url=api_public_url)
+    dataset = client.actor('actor-id').last_run(status='SUCCEEDED').dataset()
+
+    mock_response = Mock()
+    mock_response.json.return_value = json.loads(MOCKED_DATASET_RESPONSE)
+
+    with mock.patch.object(client._http_client, 'call', return_value=mock_response):
+        public_url = dataset.create_items_public_url(limit=10)
+
+    parsed = urlparse(public_url)
+    query = parse_qs(parsed.query)
+    expected_base = f'{(api_public_url or DEFAULT_API_URL).strip("/")}/v2/datasets/someID/items'
+    assert f'{parsed.scheme}://{parsed.netloc}{parsed.path}' == expected_base
+    assert query['limit'] == ['10']
+    assert 'signature' in query
+    assert 'status' not in query
+
+
+@parametrized_api_urls
+async def test_chained_dataset_public_url_async(api_url: str, api_public_url: str | None) -> None:
+    """Chained async dataset client resolves the dataset ID and omits last_run default params."""
+    client = ApifyClientAsync(token='dummy-token', api_url=api_url, api_public_url=api_public_url)
+    dataset = client.actor('actor-id').last_run(status='SUCCEEDED').dataset()
+
+    mock_response = Mock()
+    mock_response.json.return_value = json.loads(MOCKED_DATASET_RESPONSE)
+
+    with mock.patch.object(client._http_client, 'call', return_value=mock_response):
+        public_url = await dataset.create_items_public_url(limit=10)
+
+    parsed = urlparse(public_url)
+    query = parse_qs(parsed.query)
+    expected_base = f'{(api_public_url or DEFAULT_API_URL).strip("/")}/v2/datasets/someID/items'
+    assert f'{parsed.scheme}://{parsed.netloc}{parsed.path}' == expected_base
+    assert query['limit'] == ['10']
+    assert 'signature' in query
+    assert 'status' not in query
+
+
+@parametrized_api_urls
+def test_chained_kvs_keys_public_url_sync(api_url: str, api_public_url: str | None) -> None:
+    """Chained KVS client resolves the store ID for keys public URL and omits last_run default params."""
+    client = ApifyClient(token='dummy-token', api_url=api_url, api_public_url=api_public_url)
+    kvs = client.actor('actor-id').last_run(status='SUCCEEDED').key_value_store()
+
+    with mock.patch.object(
+        client._http_client, 'call', return_value=_get_mocked_kvs_response(signing_key='custom-signing-key')
+    ):
+        public_url = kvs.create_keys_public_url(prefix='foo')
+
+    parsed = urlparse(public_url)
+    query = parse_qs(parsed.query)
+    expected_base = f'{(api_public_url or DEFAULT_API_URL).strip("/")}/v2/key-value-stores/{MOCKED_KVS_ID}/keys'
+    assert f'{parsed.scheme}://{parsed.netloc}{parsed.path}' == expected_base
+    assert query['prefix'] == ['foo']
+    assert 'signature' in query
+    assert 'status' not in query
+
+
+@parametrized_api_urls
+async def test_chained_kvs_keys_public_url_async(api_url: str, api_public_url: str | None) -> None:
+    """Chained async KVS client resolves the store ID for keys public URL and omits last_run default params."""
+    client = ApifyClientAsync(token='dummy-token', api_url=api_url, api_public_url=api_public_url)
+    kvs = client.actor('actor-id').last_run(status='SUCCEEDED').key_value_store()
+
+    with mock.patch.object(
+        client._http_client, 'call', return_value=_get_mocked_kvs_response(signing_key='custom-signing-key')
+    ):
+        public_url = await kvs.create_keys_public_url(prefix='foo')
+
+    parsed = urlparse(public_url)
+    query = parse_qs(parsed.query)
+    expected_base = f'{(api_public_url or DEFAULT_API_URL).strip("/")}/v2/key-value-stores/{MOCKED_KVS_ID}/keys'
+    assert f'{parsed.scheme}://{parsed.netloc}{parsed.path}' == expected_base
+    assert query['prefix'] == ['foo']
+    assert 'signature' in query
+    assert 'status' not in query
+
+
+@parametrized_api_urls
+def test_chained_kvs_record_public_url_sync(api_url: str, api_public_url: str | None) -> None:
+    """Chained KVS client resolves the store ID for record public URL and omits last_run default params."""
+    client = ApifyClient(token='dummy-token', api_url=api_url, api_public_url=api_public_url)
+    kvs = client.actor('actor-id').last_run(status='SUCCEEDED').key_value_store()
+
+    with mock.patch.object(
+        client._http_client, 'call', return_value=_get_mocked_kvs_response(signing_key='custom-signing-key')
+    ):
+        public_url = kvs.get_record_public_url('some_key')
+
+    expected_signature = create_hmac_signature('custom-signing-key', 'some_key')
+    assert public_url == (
+        f'{(api_public_url or DEFAULT_API_URL).strip("/")}/v2/key-value-stores/{MOCKED_KVS_ID}/'
+        f'records/some_key?signature={expected_signature}'
+    )
+
+
+@parametrized_api_urls
+async def test_chained_kvs_record_public_url_async(api_url: str, api_public_url: str | None) -> None:
+    """Chained async KVS client resolves the store ID for record public URL and omits last_run default params."""
+    client = ApifyClientAsync(token='dummy-token', api_url=api_url, api_public_url=api_public_url)
+    kvs = client.actor('actor-id').last_run(status='SUCCEEDED').key_value_store()
+
+    with mock.patch.object(
+        client._http_client, 'call', return_value=_get_mocked_kvs_response(signing_key='custom-signing-key')
+    ):
+        public_url = await kvs.get_record_public_url('some_key')
+
+    expected_signature = create_hmac_signature('custom-signing-key', 'some_key')
+    assert public_url == (
+        f'{(api_public_url or DEFAULT_API_URL).strip("/")}/v2/key-value-stores/{MOCKED_KVS_ID}/'
+        f'records/some_key?signature={expected_signature}'
+    )
+
+
+def test_chained_public_url_raises_when_resource_not_found_sync() -> None:
+    """Chained clients raise ValueError if the storage does not exist and no resource_id is known."""
+    client = ApifyClient(token='dummy-token')
+    dataset = client.run('missing-run').dataset()
+    kvs = client.run('missing-run').key_value_store()
+
+    with mock.patch.object(dataset, 'get', return_value=None), pytest.raises(ValueError, match='resource ID'):
+        dataset.create_items_public_url()
+
+    with mock.patch.object(kvs, 'get', return_value=None), pytest.raises(ValueError, match='resource ID'):
+        kvs.create_keys_public_url()
+
+    with mock.patch.object(kvs, 'get', return_value=None), pytest.raises(ValueError, match='resource ID'):
+        kvs.get_record_public_url('some_key')
+
+
+async def test_chained_public_url_raises_when_resource_not_found_async() -> None:
+    """Chained async clients raise ValueError if the storage does not exist and no resource_id is known."""
+    client = ApifyClientAsync(token='dummy-token')
+    dataset = client.run('missing-run').dataset()
+    kvs = client.run('missing-run').key_value_store()
+
+    with mock.patch.object(dataset, 'get', return_value=None), pytest.raises(ValueError, match='resource ID'):
+        await dataset.create_items_public_url()
+
+    with mock.patch.object(kvs, 'get', return_value=None), pytest.raises(ValueError, match='resource ID'):
+        await kvs.create_keys_public_url()
+
+    with mock.patch.object(kvs, 'get', return_value=None), pytest.raises(ValueError, match='resource ID'):
+        await kvs.get_record_public_url('some_key')

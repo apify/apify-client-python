@@ -192,11 +192,12 @@ class ResourceClientBase(metaclass=WithLogDetailsClient):
         """Remove unset top-level fields from an API request payload.
 
         A top-level `None` means the caller did not pass the argument, so the field is left out. A top-level empty dict
-        is a sub-model dumped with `exclude_none=True` whose fields are all unset, so it is left out too. Nested values
-        the caller passed are sent as given, so for example `tagged_builds={'beta': None}` sends
+        is a sub-model dumped with `exclude_none=True` whose fields are all unset, so it is left out too. The exception
+        is `input`, the task input the caller passed, where an empty dict clears the input. Nested values the caller
+        passed are sent as given, so for example `tagged_builds={'beta': None}` sends
         `{"taggedBuilds": {"beta": null}}` and removes the tag.
         """
-        return {key: val for key, val in data.items() if val is not None and val != {}}
+        return {key: val for key, val in data.items() if val is not None and (val != {} or key == 'input')}
 
 
 @docs_group('Resource clients')

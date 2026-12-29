@@ -230,56 +230,74 @@ async def test_create_deprecated_standby_args_are_aliases_async(
     assert server_body(captured[0]) == _SERVER_EXPECTED_BODY
 
 
-_INPUT_WITH_NULL: dict[str, Any] = {'startUrls': [{'url': 'https://example.com'}], 'maxCrawlDepth': None}
+_TASK_INPUTS = pytest.mark.parametrize(
+    'task_input',
+    [
+        pytest.param({'startUrls': [{'url': 'https://example.com'}], 'maxCrawlDepth': None}, id='with-null'),
+        pytest.param({}, id='empty'),
+    ],
+)
 
 
-def test_update_sends_task_input_as_given(httpserver: HTTPServer, sync_client: ApifyClient) -> None:
+@_TASK_INPUTS
+def test_update_sends_task_input_as_given(
+    httpserver: HTTPServer, sync_client: ApifyClient, task_input: dict[str, Any]
+) -> None:
     """`update` sends `task_input` as given, keeping its `None` values, like `update_input`."""
     captured: list[Request] = []
     httpserver.expect_request(_TASK_PATH, method='PUT').respond_with_handler(capture(captured))
 
-    sync_client.task(_MOCKED_TASK_ID).update(task_input=_INPUT_WITH_NULL)
+    sync_client.task(_MOCKED_TASK_ID).update(task_input=task_input)
 
     assert len(captured) == 1
-    assert json.loads(captured[0].get_data()) == {'input': _INPUT_WITH_NULL}
+    assert json.loads(captured[0].get_data()) == {'input': task_input}
 
 
-async def test_update_sends_task_input_as_given_async(httpserver: HTTPServer, async_client: ApifyClientAsync) -> None:
+@_TASK_INPUTS
+async def test_update_sends_task_input_as_given_async(
+    httpserver: HTTPServer, async_client: ApifyClientAsync, task_input: dict[str, Any]
+) -> None:
     """Async `update` sends `task_input` as given, keeping its `None` values, like `update_input`."""
     captured: list[Request] = []
     httpserver.expect_request(_TASK_PATH, method='PUT').respond_with_handler(capture(captured))
 
-    await async_client.task(_MOCKED_TASK_ID).update(task_input=_INPUT_WITH_NULL)
+    await async_client.task(_MOCKED_TASK_ID).update(task_input=task_input)
 
     assert len(captured) == 1
-    assert json.loads(captured[0].get_data()) == {'input': _INPUT_WITH_NULL}
+    assert json.loads(captured[0].get_data()) == {'input': task_input}
 
 
-def test_create_sends_task_input_as_given(httpserver: HTTPServer, sync_client: ApifyClient) -> None:
+@_TASK_INPUTS
+def test_create_sends_task_input_as_given(
+    httpserver: HTTPServer, sync_client: ApifyClient, task_input: dict[str, Any]
+) -> None:
     """`create` sends `task_input` as given, keeping its `None` values."""
     captured: list[Request] = []
     httpserver.expect_request(_TASKS_PATH, method='POST').respond_with_handler(capture(captured))
 
-    sync_client.tasks().create(actor_id='test_actor_id', name='test-task', task_input=_INPUT_WITH_NULL)
+    sync_client.tasks().create(actor_id='test_actor_id', name='test-task', task_input=task_input)
 
     assert len(captured) == 1
     assert json.loads(captured[0].get_data()) == {
         'actId': 'test_actor_id',
         'name': 'test-task',
-        'input': _INPUT_WITH_NULL,
+        'input': task_input,
     }
 
 
-async def test_create_sends_task_input_as_given_async(httpserver: HTTPServer, async_client: ApifyClientAsync) -> None:
+@_TASK_INPUTS
+async def test_create_sends_task_input_as_given_async(
+    httpserver: HTTPServer, async_client: ApifyClientAsync, task_input: dict[str, Any]
+) -> None:
     """Async `create` sends `task_input` as given, keeping its `None` values."""
     captured: list[Request] = []
     httpserver.expect_request(_TASKS_PATH, method='POST').respond_with_handler(capture(captured))
 
-    await async_client.tasks().create(actor_id='test_actor_id', name='test-task', task_input=_INPUT_WITH_NULL)
+    await async_client.tasks().create(actor_id='test_actor_id', name='test-task', task_input=task_input)
 
     assert len(captured) == 1
     assert json.loads(captured[0].get_data()) == {
         'actId': 'test_actor_id',
         'name': 'test-task',
-        'input': _INPUT_WITH_NULL,
+        'input': task_input,
     }

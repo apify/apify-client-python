@@ -36,7 +36,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
       - name: Check spelling with typos
-        uses: crate-ci/typos@v1.52.2
+        uses: crate-ci/typos@v1.53.0
 
   # The job names keep the `<caller> / <job>` shape of the reusable workflows they replace, which the rulesets require.
   lint_check:

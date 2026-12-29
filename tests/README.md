@@ -39,6 +39,10 @@ def test_example(httpserver: HTTPServer, sync_client: ApifyClient) -> None:
     # call sync_client and assert its behavior
 ```
 
+### Request contract
+
+`test_request_contract.py` runs a table of cases from `request_contract/`. Each case calls one resource client method with both `ApifyClient` and `ApifyClientAsync`, and checks the exact method, path, query, and body of every request it sends, and that both clients pass the same timeouts. Meta tests require a case for every public method and every parameter. A new method or parameter needs a case, or an entry in `EXCLUDED_METHODS` or `EXCLUDED_PARAMS` that names the test covering it.
+
 ## Integration tests
 
 Integration tests communicate with the real Apify API.

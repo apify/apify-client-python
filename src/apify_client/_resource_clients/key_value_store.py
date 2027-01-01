@@ -441,21 +441,23 @@ class KeyValueStoreClient(ResourceClient):
         Returns:
             A public URL that can be used to access the value of the given key in the KVS.
         """
-        if self._resource_id is None:
-            raise ValueError('resource_id cannot be None when generating a public URL')
-
         # Encode the key first, so a key that cannot address a record is refused before spending a request.
         record_path = f'records/{to_path_segment(key)}'
 
         metadata = self.get(timeout=timeout)
 
-        request_params = self._build_params()
+        request_params: dict[str, Any] = {}
 
         # The signature covers the raw key, which is what the API sees once it decodes the path segment.
         if metadata and metadata.url_signing_secret_key:
             request_params['signature'] = create_hmac_signature(metadata.url_signing_secret_key, key)
 
-        return self._build_public_url(record_path, request_params)
+        return self._build_public_url(
+            record_path,
+            request_params,
+            public_resource_path='key-value-stores',
+            resolved_resource_id=metadata.id if metadata else None,
+        )
 
     def create_keys_public_url(
         self,
@@ -498,12 +500,12 @@ class KeyValueStoreClient(ResourceClient):
 
         metadata = self.get(timeout=timeout)
 
-        request_params = self._build_params(
-            limit=limit,
-            exclusiveStartKey=exclusive_start_key,
-            collection=collection,
-            prefix=prefix,
-        )
+        request_params: dict[str, Any] = {
+            'limit': limit,
+            'exclusiveStartKey': exclusive_start_key,
+            'collection': collection,
+            'prefix': prefix,
+        }
 
         if metadata and metadata.url_signing_secret_key:
             signature = create_storage_content_signature(
@@ -513,7 +515,12 @@ class KeyValueStoreClient(ResourceClient):
             )
             request_params['signature'] = signature
 
-        return self._build_public_url('keys', request_params)
+        return self._build_public_url(
+            'keys',
+            request_params,
+            public_resource_path='key-value-stores',
+            resolved_resource_id=metadata.id if metadata else None,
+        )
 
 
 @docs_group('Resource clients')
@@ -890,21 +897,23 @@ class KeyValueStoreClientAsync(ResourceClientAsync):
         Returns:
             A public URL that can be used to access the value of the given key in the KVS.
         """
-        if self._resource_id is None:
-            raise ValueError('resource_id cannot be None when generating a public URL')
-
         # Encode the key first, so a key that cannot address a record is refused before spending a request.
         record_path = f'records/{to_path_segment(key)}'
 
         metadata = await self.get(timeout=timeout)
 
-        request_params = self._build_params()
+        request_params: dict[str, Any] = {}
 
         # The signature covers the raw key, which is what the API sees once it decodes the path segment.
         if metadata and metadata.url_signing_secret_key:
             request_params['signature'] = create_hmac_signature(metadata.url_signing_secret_key, key)
 
-        return self._build_public_url(record_path, request_params)
+        return self._build_public_url(
+            record_path,
+            request_params,
+            public_resource_path='key-value-stores',
+            resolved_resource_id=metadata.id if metadata else None,
+        )
 
     async def create_keys_public_url(
         self,
@@ -947,12 +956,12 @@ class KeyValueStoreClientAsync(ResourceClientAsync):
 
         metadata = await self.get(timeout=timeout)
 
-        request_params = self._build_params(
-            limit=limit,
-            exclusiveStartKey=exclusive_start_key,
-            collection=collection,
-            prefix=prefix,
-        )
+        request_params: dict[str, Any] = {
+            'limit': limit,
+            'exclusiveStartKey': exclusive_start_key,
+            'collection': collection,
+            'prefix': prefix,
+        }
 
         if metadata and metadata.url_signing_secret_key:
             signature = create_storage_content_signature(
@@ -962,4 +971,9 @@ class KeyValueStoreClientAsync(ResourceClientAsync):
             )
             request_params['signature'] = signature
 
-        return self._build_public_url('keys', request_params)
+        return self._build_public_url(
+            'keys',
+            request_params,
+            public_resource_path='key-value-stores',
+            resolved_resource_id=metadata.id if metadata else None,
+        )

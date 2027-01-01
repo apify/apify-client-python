@@ -624,20 +624,20 @@ class DatasetClient(ResourceClient):
 
         dataset = self.get(timeout=timeout)
 
-        request_params = self._build_params(
-            format=item_format,
-            offset=offset,
-            limit=limit,
-            desc=desc,
-            clean=clean,
-            fields=fields,
-            omit=omit,
-            unwind=unwind,
-            skipEmpty=skip_empty,
-            skipHidden=skip_hidden,
-            flatten=flatten,
-            view=view,
-        )
+        request_params: dict[str, Any] = {
+            'format': item_format,
+            'offset': offset,
+            'limit': limit,
+            'desc': desc,
+            'clean': clean,
+            'fields': fields,
+            'omit': omit,
+            'unwind': unwind,
+            'skipEmpty': skip_empty,
+            'skipHidden': skip_hidden,
+            'flatten': flatten,
+            'view': view,
+        }
 
         if dataset and dataset.url_signing_secret_key:
             signature = create_storage_content_signature(
@@ -647,7 +647,12 @@ class DatasetClient(ResourceClient):
             )
             request_params['signature'] = signature
 
-        return self._build_public_url('items', request_params)
+        return self._build_public_url(
+            'items',
+            request_params,
+            public_resource_path='datasets',
+            resolved_resource_id=dataset.id if dataset else None,
+        )
 
 
 @docs_group('Resource clients')
@@ -1226,20 +1231,20 @@ class DatasetClientAsync(ResourceClientAsync):
 
         dataset = await self.get(timeout=timeout)
 
-        request_params = self._build_params(
-            format=item_format,
-            offset=offset,
-            limit=limit,
-            desc=desc,
-            clean=clean,
-            fields=fields,
-            omit=omit,
-            unwind=unwind,
-            skipEmpty=skip_empty,
-            skipHidden=skip_hidden,
-            flatten=flatten,
-            view=view,
-        )
+        request_params: dict[str, Any] = {
+            'format': item_format,
+            'offset': offset,
+            'limit': limit,
+            'desc': desc,
+            'clean': clean,
+            'fields': fields,
+            'omit': omit,
+            'unwind': unwind,
+            'skipEmpty': skip_empty,
+            'skipHidden': skip_hidden,
+            'flatten': flatten,
+            'view': view,
+        }
 
         if dataset and dataset.url_signing_secret_key:
             signature = create_storage_content_signature(
@@ -1249,4 +1254,9 @@ class DatasetClientAsync(ResourceClientAsync):
             )
             request_params['signature'] = signature
 
-        return self._build_public_url('items', request_params)
+        return self._build_public_url(
+            'items',
+            request_params,
+            public_resource_path='datasets',
+            resolved_resource_id=dataset.id if dataset else None,
+        )

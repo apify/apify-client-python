@@ -20,7 +20,11 @@ from apify_client._logging import LoggerOnce, RedirectLogFormatter
 from apify_client._models import Run
 from apify_client._resource_clients import RunClient, RunClientAsync
 from apify_client._resource_clients import run as run_module
-from apify_client._status_message_watcher import StatusMessageWatcher, StatusMessageWatcherBase
+from apify_client._status_message_watcher import (
+    StatusMessageWatcher,
+    StatusMessageWatcherAsync,
+    StatusMessageWatcherBase,
+)
 from apify_client._streamed_log import StreamedLog, StreamedLogAsync, StreamedLogBase
 
 if TYPE_CHECKING:
@@ -1046,6 +1050,53 @@ async def test_async_watcher_aexit_skips_final_sleep_on_exception(
     elapsed = time.monotonic() - start
 
     assert elapsed < _FAST_EXIT_THRESHOLD_S, f'__aexit__ should skip final sleep on exception, took {elapsed:.2f}s'
+
+
+def _gated_async_watcher() -> tuple[StatusMessageWatcherAsync, asyncio.Event]:
+    """Return an async watcher whose poll blocks, plus an event set once the poll is entered."""
+    entered = asyncio.Event()
+    release = asyncio.Event()
+
+    async def _get() -> None:
+        entered.set()
+        await release.wait()
+
+    run_client = Mock()
+    run_client.get = _get
+    watcher = StatusMessageWatcherAsync(
+        run_client=run_client,
+        to_logger=logging.getLogger('apify_client.tests.async_watcher_cancellation'),
+        check_period=timedelta(seconds=0),
+    )
+    return watcher, entered
+
+
+async def test_async_watcher_stop_propagates_enclosing_timeout() -> None:
+    """`stop` propagates an enclosing `asyncio.timeout` as `TimeoutError`."""
+    watcher, entered = _gated_async_watcher()
+    watcher.start()
+    await entered.wait()
+
+    with pytest.raises(TimeoutError):
+        async with asyncio.timeout(0):
+            await watcher.stop()
+
+    assert watcher._logging_task is None
+
+
+async def test_async_watcher_stop_propagates_caller_cancellation() -> None:
+    """Cancelling the task awaiting `stop` leaves that task cancelled."""
+    watcher, entered = _gated_async_watcher()
+    watcher.start()
+    await entered.wait()
+
+    stopping_task = asyncio.create_task(watcher.stop())
+    asyncio.get_running_loop().call_soon(stopping_task.cancel)
+    with pytest.raises(asyncio.CancelledError):
+        await stopping_task
+
+    assert stopping_task.cancelled()
+    assert watcher._logging_task is None
 
 
 _TAIL_FIRST_MESSAGE = '2025-05-13T07:24:12.588Z tail_test first complete line'

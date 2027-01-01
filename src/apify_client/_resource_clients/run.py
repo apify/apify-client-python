@@ -374,23 +374,23 @@ class RunClient(ResourceClient):
             `StreamedLog` instance for redirected logs.
         """
         since = resolve_since(since=since, from_start=from_start)
-        run_data = self.get(timeout=timeout)
-        run_id = f'runId:{run_data.id}' if run_data and run_data.id else ''
-
-        actor_id = run_data.act_id if run_data else ''
-        actor_data = None
-        if actor_id:
-            actor_client = self._client_registry.actor_client(
-                resource_id=actor_id,
-                base_url=self._api_base_url,
-                public_base_url=self._public_base_url,
-                http_client=self._http_client,
-                client_registry=self._client_registry,
-            )
-            actor_data = actor_client.get(timeout=timeout)
-        actor_name = actor_data.name if actor_data else ''
-
         if not to_logger:
+            run_data = self.get(timeout=timeout)
+            run_id = f'runId:{run_data.id}' if run_data and run_data.id else ''
+
+            actor_id = run_data.act_id if run_data else ''
+            actor_data = None
+            if actor_id:
+                actor_client = self._client_registry.actor_client(
+                    resource_id=actor_id,
+                    base_url=self._api_base_url,
+                    public_base_url=self._public_base_url,
+                    http_client=self._http_client,
+                    client_registry=self._client_registry,
+                )
+                actor_data = actor_client.get(timeout=timeout)
+            actor_name = actor_data.name if actor_data else ''
+
             name = ' '.join(part for part in (actor_name, run_id) if part)
             to_logger = create_redirect_logger(f'apify.{name}')
 
@@ -468,23 +468,23 @@ class RunClient(ResourceClient):
         Returns:
             `StatusMessageWatcher` instance.
         """
-        run_data = self.get(timeout=timeout)
-        run_id = f'runId:{run_data.id}' if run_data and run_data.id else ''
-
-        actor_id = run_data.act_id if run_data else ''
-        actor_data = None
-        if actor_id:
-            actor_client = self._client_registry.actor_client(
-                resource_id=actor_id,
-                base_url=self._api_base_url,
-                public_base_url=self._public_base_url,
-                http_client=self._http_client,
-                client_registry=self._client_registry,
-            )
-            actor_data = actor_client.get(timeout=timeout)
-        actor_name = actor_data.name if actor_data else ''
-
         if not to_logger:
+            run_data = self.get(timeout=timeout)
+            run_id = f'runId:{run_data.id}' if run_data and run_data.id else ''
+
+            actor_id = run_data.act_id if run_data else ''
+            actor_data = None
+            if actor_id:
+                actor_client = self._client_registry.actor_client(
+                    resource_id=actor_id,
+                    base_url=self._api_base_url,
+                    public_base_url=self._public_base_url,
+                    http_client=self._http_client,
+                    client_registry=self._client_registry,
+                )
+                actor_data = actor_client.get(timeout=timeout)
+            actor_name = actor_data.name if actor_data else ''
+
             name = ' '.join(part for part in (actor_name, run_id) if part)
             to_logger = create_redirect_logger(f'apify.{name}')
 
@@ -974,23 +974,23 @@ class RunClientAsync(ResourceClientAsync):
             `StreamedLog` instance for redirected logs.
         """
         since = resolve_since(since=since, from_start=from_start)
-        run_data = await self.get(timeout=timeout)
-        run_id = f'runId:{run_data.id}' if run_data and run_data.id else ''
-
-        actor_id = run_data.act_id if run_data else ''
-        actor_data = None
-        if actor_id:
-            actor_client = self._client_registry.actor_client(
-                resource_id=actor_id,
-                base_url=self._api_base_url,
-                public_base_url=self._public_base_url,
-                http_client=self._http_client,
-                client_registry=self._client_registry,
-            )
-            actor_data = await actor_client.get(timeout=timeout)
-        actor_name = actor_data.name if actor_data else ''
-
         if not to_logger:
+            run_data = await self.get(timeout=timeout)
+            run_id = f'runId:{run_data.id}' if run_data and run_data.id else ''
+
+            actor_id = run_data.act_id if run_data else ''
+            actor_data = None
+            if actor_id:
+                actor_client = self._client_registry.actor_client(
+                    resource_id=actor_id,
+                    base_url=self._api_base_url,
+                    public_base_url=self._public_base_url,
+                    http_client=self._http_client,
+                    client_registry=self._client_registry,
+                )
+                actor_data = await actor_client.get(timeout=timeout)
+            actor_name = actor_data.name if actor_data else ''
+
             name = ' '.join(part for part in (actor_name, run_id) if part)
             to_logger = create_redirect_logger(f'apify.{name}')
 
@@ -1068,24 +1068,24 @@ class RunClientAsync(ResourceClientAsync):
         Returns:
             `StatusMessageWatcher` instance.
         """
-        run_data = await self.get(timeout=timeout)
-
-        run_id = f'runId:{run_data.id}' if run_data and run_data.id else ''
-
-        actor_id = run_data.act_id if run_data else ''
-        actor_data = None
-        if actor_id:
-            actor_client = self._client_registry.actor_client(
-                resource_id=actor_id,
-                base_url=self._api_base_url,
-                public_base_url=self._public_base_url,
-                http_client=self._http_client,
-                client_registry=self._client_registry,
-            )
-            actor_data = await actor_client.get(timeout=timeout)
-        actor_name = actor_data.name if actor_data else ''
-
         if not to_logger:
+            run_data = await self.get(timeout=timeout)
+
+            run_id = f'runId:{run_data.id}' if run_data and run_data.id else ''
+
+            actor_id = run_data.act_id if run_data else ''
+            actor_data = None
+            if actor_id:
+                actor_client = self._client_registry.actor_client(
+                    resource_id=actor_id,
+                    base_url=self._api_base_url,
+                    public_base_url=self._public_base_url,
+                    http_client=self._http_client,
+                    client_registry=self._client_registry,
+                )
+                actor_data = await actor_client.get(timeout=timeout)
+            actor_name = actor_data.name if actor_data else ''
+
             name = ' '.join(part for part in (actor_name, run_id) if part)
             to_logger = create_redirect_logger(f'apify.{name}')
 
